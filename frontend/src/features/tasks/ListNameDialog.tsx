@@ -8,7 +8,7 @@ type Props = {
   onOpenChange: (open: boolean) => void
   title: string
   initial?: string
-  onSave: (name: string) => Promise<boolean>
+  onSave: (name: string) => Promise<unknown>
 }
 
 export function ListNameDialog({ open, onOpenChange, title, initial = '', onSave }: Props) {

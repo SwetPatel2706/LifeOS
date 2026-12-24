@@ -9,7 +9,7 @@ from app.models import Task
 from app.services import clock, lists
 from app.services.changes import Writer, now
 
-VIEWS = ("today", "upcoming", "overdue", "completed", "all")
+VIEWS = ("today", "upcoming", "overdue", "completed", "all", "missed", "unscheduled")
 
 
 def get(session: Session, task_id: int) -> Task:
@@ -45,6 +45,11 @@ def _view_filter(view: str, at: datetime):
     match view:
         case "today":
             return todo & (Task.planned_date == at.date())
+        case "missed":
+            # Overdue covers those with a due date.
+            return todo & (Task.planned_date < at.date()) & Task.due_date.is_(None)
+        case "unscheduled":
+            return todo & Task.start_time.is_(None) & Task.parent_id.is_(None)
         case "upcoming":
             return todo & (Task.due_date > at.date())
         case "overdue":

@@ -4,16 +4,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import Conflict, NotFound
-from app.models import ChangeSet, Task, TaskList
+from app.models import ChangeSet, Event, Task, TaskList
 from app.services import lists
-from app.services.changes import ENTITIES, now, restore, snapshot
+from app.services.changes import ENTITIES, Entity, now, restore, snapshot
 
 # Set by the system alongside another field, so a difference alone is not a user's change.
 BOOKKEEPING = {"completed_at", "deleted_at"}
 
 
-def _label(entity: Task | TaskList) -> str:
-    return entity.title if isinstance(entity, Task) else entity.name
+def _label(entity: Entity) -> str:
+    return entity.name if isinstance(entity, TaskList) else entity.title
 
 
 def _newer_changes(session: Session, change_set: ChangeSet) -> list[str]:
@@ -35,8 +35,10 @@ def _newer_changes(session: Session, change_set: ChangeSet) -> list[str]:
     return changed
 
 
-def _has_new_members(session: Session, entity: Task | TaskList, created: set) -> bool:
+def _has_new_members(session: Session, entity: Entity, created: set) -> bool:
     """Whether a created list or task has since gained tasks that undoing would affect."""
+    if isinstance(entity, Event):
+        return False
     column = Task.parent_id if isinstance(entity, Task) else Task.list_id
     query = select(Task.id).where(column == entity.id, Task.deleted_at.is_(None))
     return any(("task", task_id) not in created for task_id in session.scalars(query))
@@ -54,7 +56,7 @@ def undo(session: Session, change_set_id: int, *, force: bool = False) -> None:
             "Some of this was changed again afterwards. Undo anyway and overwrite it?",
             items=changed,
         )
-    touched: list[Task | TaskList] = []
+    touched: list[Entity] = []
     for change in reversed(change_set.changes):
         entity = session.get_one(ENTITIES[change.entity_type], change.entity_id)
         if change.before is None:
@@ -70,10 +72,12 @@ def undo(session: Session, change_set_id: int, *, force: bool = False) -> None:
     session.commit()
 
 
-def _repair(session: Session, touched: list[Task | TaskList]) -> None:
+def _repair(session: Session, touched: list[Entity]) -> None:
     """Keep the rules true when undo overrides newer changes."""
     inbox_id = lists.inbox(session).id
     for entity in touched:
+        if isinstance(entity, Event):
+            continue
         if isinstance(entity, TaskList):
             if entity.deleted_at is not None:
                 query = select(Task).where(Task.list_id == entity.id, Task.deleted_at.is_(None))

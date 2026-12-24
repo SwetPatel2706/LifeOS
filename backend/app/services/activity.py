@@ -1,13 +1,17 @@
 """The change log in a form the Activity screen can show."""
 
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import ChangeSet, TaskList
+from app.services import clock
 from app.services.changes import ENTITIES
 
 SHOWN = ("title", "name", "list_id", "status", "priority", "due_date", "due_time",
-         "planned_date", "start_time", "duration_min", "description")  # fmt: skip
+         "planned_date", "start_time", "duration_min", "start_at", "end_at", "location",
+         "description")  # fmt: skip
 
 
 def recent(session: Session, actor: str | None = None, limit: int = 100) -> list[dict]:
@@ -18,7 +22,11 @@ def recent(session: Session, actor: str | None = None, limit: int = 100) -> list
     list_names = dict(session.execute(select(TaskList.id, TaskList.name)).all())
 
     def shown(field: str, value):
-        return list_names.get(value) if field == "list_id" else value
+        if field == "list_id":
+            return list_names.get(value)
+        if field in ("start_at", "end_at"):
+            return clock.to_local(session, datetime.fromisoformat(value)).isoformat()
+        return value
 
     result = []
     for change_set in change_sets:

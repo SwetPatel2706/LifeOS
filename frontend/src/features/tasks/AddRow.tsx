@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 type Props = {
   label: string
   maxLength?: number
-  onAdd: (title: string) => Promise<boolean>
+  onAdd: (title: string) => Promise<unknown>
   autoFocus?: boolean
 }
 

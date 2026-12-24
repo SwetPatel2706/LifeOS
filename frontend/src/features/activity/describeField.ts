@@ -13,6 +13,9 @@ const names: Record<string, string> = {
   planned_date: 'Day',
   start_time: 'Start time',
   duration_min: 'Minutes',
+  start_at: 'Starts',
+  end_at: 'Ends',
+  location: 'Location',
   description: 'Description',
 }
 
@@ -22,6 +25,7 @@ function show(field: string, value: Field['before']) {
   if (value === null || value === '') return 'empty'
   const text = String(value)
   if (field === 'status') return words[text] ?? text
+  if (field.endsWith('_at')) return text.slice(0, 16).replace('T', ' ')
   if (field.endsWith('_time')) return text.slice(0, 5)
   return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }

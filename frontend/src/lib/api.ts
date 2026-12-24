@@ -49,6 +49,9 @@ export type TaskList = {
 export type Meta = {
   timezone: string
   today: string
+  working_days: number[]
+  work_start: string
+  work_end: string
   counts: { today: number; upcoming: number; overdue: number }
 }
 
@@ -59,16 +62,39 @@ export type Activity = {
   created_at: string
   undone_at: string | null
   items: {
-    entity_type: 'list' | 'task'
+    entity_type: 'list' | 'task' | 'event'
     entity_id: number
     label: string
     fields: { field: string; before: string | number | null; after: string | number | null }[]
   }[]
 }
 
-export type Written = { id: number; change_set_id: number | null }
+export type CalendarEvent = {
+  id: number
+  title: string
+  description: string
+  location: string
+  /** Wall-clock times in the user's timezone, such as 2026-12-24T10:00:00. */
+  start_at: string
+  end_at: string
+}
 
-export type View = 'today' | 'upcoming' | 'overdue' | 'completed' | 'all'
+export type EventFields = Partial<Omit<CalendarEvent, 'id'>>
+export type Calendar = { events: CalendarEvent[]; tasks: Task[] }
+export type BlockKind = 'event' | 'task'
+export type Slot = { start: string; end: string }
+export type Conflict = { title: string; minutes: number }
+
+export type Written = { id: number; change_set_id: number | null; conflicts: Conflict[] }
+
+export type View =
+  | 'today'
+  | 'upcoming'
+  | 'overdue'
+  | 'completed'
+  | 'all'
+  | 'missed'
+  | 'unscheduled'
 export type TaskQuery = { view?: View; list_id?: number; q?: string }
 
 export class ApiError extends Error {
@@ -109,6 +135,15 @@ export const api = {
   activity: (actor?: 'user' | 'ai') =>
     request<Activity[]>('GET', actor ? `/activity?actor=${actor}` : '/activity'),
 
+  calendar: (start: string, end: string) =>
+    request<Calendar>('GET', `/calendar?${new URLSearchParams({ start, end })}`),
+  nextSlot: (kind: BlockKind, id: number) =>
+    request<Slot | null>('GET', `/calendar/next-slot?kind=${kind}&id=${id}`),
+
+  createEvent: (fields: EventFields) => request<Written>('POST', '/events', fields),
+  updateEvent: (id: number, fields: EventFields) =>
+    request<Written>('PATCH', `/events/${id}`, fields),
+  deleteEvent: (id: number) => request<Written>('DELETE', `/events/${id}`),
   createTask: (fields: TaskFields) => request<Written>('POST', '/tasks', fields),
   updateTask: (id: number, fields: TaskFields) => request<Written>('PATCH', `/tasks/${id}`, fields),
   deleteTask: (id: number) => request<Written>('DELETE', `/tasks/${id}`),

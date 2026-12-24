@@ -38,10 +38,24 @@ class Task(Base):
     priority: Mapped[str] = mapped_column(String(6), default="none")
     due_date: Mapped[date | None]
     due_time: Mapped[time | None]
-    planned_date: Mapped[date | None]
+    planned_date: Mapped[date | None] = mapped_column(index=True)
     start_time: Mapped[time | None]
     duration_min: Mapped[int | None]
     completed_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    deleted_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
+
+
+class Event(Base):
+    __tablename__ = "event"
+    __table_args__ = (CheckConstraint("end_at > start_at", name="order"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(500))
+    description: Mapped[str] = mapped_column(default="")
+    location: Mapped[str] = mapped_column(String(200), default="")
+    start_at: Mapped[datetime] = mapped_column(Timestamp, index=True)
+    end_at: Mapped[datetime] = mapped_column(Timestamp)
     deleted_at: Mapped[datetime | None] = mapped_column(Timestamp)
     created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
 
@@ -63,7 +77,7 @@ class Change(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     change_set_id: Mapped[int] = mapped_column(ForeignKey("change_set.id"), index=True)
-    entity_type: Mapped[str] = mapped_column(String(4))  # "list" or "task"
+    entity_type: Mapped[str] = mapped_column(String(10))  # "list", "task" or "event"
     entity_id: Mapped[int]
     before: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     after: Mapped[dict] = mapped_column(JSON)
@@ -76,3 +90,6 @@ class UserSettings(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     timezone: Mapped[str] = mapped_column(default="Asia/Kolkata")
+    working_days: Mapped[list[int]] = mapped_column(JSON)  # ISO weekdays, Monday is 1
+    work_start: Mapped[time]
+    work_end: Mapped[time]

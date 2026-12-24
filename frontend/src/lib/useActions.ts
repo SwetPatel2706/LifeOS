@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { useAsk } from '@/components/ask'
-import { api, ApiError, type Task, type TaskFields, type Written } from './api'
+import { api, ApiError, type BlockKind, type EventFields, type Task, type TaskFields, type Written } from './api'
+import { formatMoment, formatOverlap } from './format'
 
 /** Every write the screens can make: refresh, then offer Undo. */
 export function useActions() {
@@ -39,21 +40,23 @@ export function useActions() {
       }
     }
 
-    async function done(written: Written, message: string) {
+    async function done(written: Written, message: string, showOverlap = true) {
       await refresh()
       const changeSetId = written.change_set_id
       if (changeSetId === null) return
-      toast(message, { action: { label: 'Undo', onClick: () => void undo(changeSetId) } })
+      const overlap = written.conflicts.length ? `. ${formatOverlap(written.conflicts)}` : ''
+      toast(message + (showOverlap ? overlap : ''), { action: { label: 'Undo', onClick: () => void undo(changeSetId) } })
     }
 
-    /** Resolves to true when the write succeeded, so forms know whether to clear. */
-    async function run(write: () => Promise<Written>, message: string) {
+    /** Resolves to null when the write failed, so forms know whether to clear. */
+    async function run(write: () => Promise<Written>, message: string, showOverlap = true) {
       try {
-        await done(await write(), message)
-        return true
+        const written = await write()
+        await done(written, message, showOverlap)
+        return written
       } catch (error) {
         fail(error)
-        return false
+        return null
       }
     }
 
@@ -80,8 +83,40 @@ export function useActions() {
       }
     }
 
+    // The calendar shows overlaps in its own popover, so these leave them out of the message.
+    const placeTask = (id: number, fields: TaskFields, message = 'Task scheduled') =>
+      run(() => api.updateTask(id, fields), message, false)
+    const editEvent = (id: number, fields: EventFields, message = 'Event saved') =>
+      run(() => api.updateEvent(id, fields), message, false)
+
+    /** Moves a block to the next free time. Resolves to the new start, or null. */
+    async function moveToNextSlot(kind: BlockKind, id: number, today: string) {
+      try {
+        const slot = await api.nextSlot(kind, id)
+        if (!slot) {
+          toast('No free slot that long in the next 14 days.')
+          return null
+        }
+        const [day, time] = slot.start.split('T')
+        const message = `Moved to ${formatMoment(day, time, today)}`
+        const written =
+          kind === 'event'
+            ? await editEvent(id, { start_at: slot.start, end_at: slot.end }, message)
+            : await placeTask(id, { planned_date: day, start_time: time }, message)
+        return written && slot.start
+      } catch (error) {
+        fail(error)
+        return null
+      }
+    }
+
     return {
       undo,
+      placeTask,
+      editEvent,
+      moveToNextSlot,
+      addEvent: (fields: EventFields) => run(() => api.createEvent(fields), 'Event added', false),
+      deleteEvent: (id: number) => run(() => api.deleteEvent(id), 'Event deleted'),
       toggleDone,
       addTask: (fields: TaskFields) => run(() => api.createTask(fields), 'Task added'),
       editTask: (id: number, fields: TaskFields) => run(() => api.updateTask(id, fields), 'Saved'),

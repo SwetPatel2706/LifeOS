@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input'
 
 type Props = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'> & {
   value: string
-  onSave: (value: string) => Promise<boolean>
+  onSave: (value: string) => Promise<unknown>
 }
 
 /** Saves when the user leaves the field or presses Enter, not on every keystroke. */

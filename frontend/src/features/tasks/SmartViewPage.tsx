@@ -8,14 +8,16 @@ import { EmptyNote } from './EmptyNote'
 import { Page } from './Page'
 import { TaskRows } from './TaskRows'
 
-const views: Record<Exclude<View, 'today'>, { title: string; empty: string }> = {
+type SmartView = Exclude<View, 'today' | 'missed' | 'unscheduled'>
+
+const views: Record<SmartView, { title: string; empty: string }> = {
   upcoming: { title: 'Upcoming', empty: 'No unfinished tasks are due after today.' },
   overdue: { title: 'Overdue', empty: 'Nothing is overdue.' },
   completed: { title: 'Completed', empty: 'Finished tasks show up here.' },
   all: { title: 'All Tasks', empty: 'No tasks yet. Add your first one above.' },
 }
 
-export function SmartViewPage({ view }: { view: Exclude<View, 'today'> }) {
+export function SmartViewPage({ view }: { view: SmartView }) {
   const query = useTasks({ view })
   const { addTask } = useActions()
   const { title, empty } = views[view]
@@ -36,8 +38,12 @@ export function TodayPage() {
   const today = useMeta().data?.today
   const planned = useTasks({ view: 'today' })
   const overdue = useTasks({ view: 'overdue' })
+  const missed = useTasks({ view: 'missed' })
   const { addTask } = useActions()
-  const late = overdue.data?.filter((task) => task.planned_date !== today) ?? []
+  const late = [
+    ...(overdue.data?.filter((task) => task.planned_date !== today) ?? []),
+    ...(missed.data ?? []),
+  ]
 
   return (
     <Page title="Today" note={today && formatLongDay(today)}>
@@ -56,8 +62,8 @@ export function TodayPage() {
       </QueryState>
       {late.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-heading text-xl">Overdue</h2>
-          <TaskRows tasks={late} label="Overdue" />
+          <h2 className="font-heading text-xl">Overdue and missed</h2>
+          <TaskRows tasks={late} label="Overdue and missed" />
         </section>
       )}
     </Page>

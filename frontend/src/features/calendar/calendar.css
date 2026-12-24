@@ -1,0 +1,46 @@
+/* The calendar library's colours, set to the design tokens. */
+:root {
+  --fc-classic-background: var(--card);
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-muted-foreground: var(--muted-foreground);
+  --fc-classic-border: var(--border);
+  --fc-classic-strong-border: var(--input);
+  --fc-classic-faint: var(--muted);
+  --fc-classic-today: color-mix(in srgb, var(--primary-container) 45%, transparent);
+  --fc-classic-now: var(--destructive);
+  --fc-classic-highlight: var(--primary-container);
+  --fc-classic-primary: var(--primary);
+  --fc-classic-event: var(--primary-container);
+  --fc-classic-event-contrast: var(--foreground);
+}
+
+.cal-block.cal-block {
+  background: var(--primary-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--foreground);
+}
+
+.cal-block.cal-task {
+  background: var(--card);
+  border-color: var(--input);
+  border-left: 4px solid var(--primary);
+}
+
+.cal-block.cal-overlaps {
+  border-color: var(--warning);
+  border-width: 2px;
+}
+
+.cal-block.cal-task.cal-overlaps {
+  border-left: 4px solid var(--primary);
+}
+
+.cal-block.cal-done {
+  opacity: 0.6;
+}
+
+.cal-block.cal-block:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}

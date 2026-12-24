@@ -23,6 +23,45 @@ export function formatMoment(date: string, time: string | null, today: string): 
 export const formatLongDay = (date: string) =>
   print(date, { weekday: 'long', day: 'numeric', month: 'long' })
 
+export function addDays(date: string, days: number): string {
+  const day = asDay(date)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString().slice(0, 10)
+}
+
+/** The Monday of that week. */
+export const startOfWeek = (date: string) => addDays(date, -((asDay(date).getUTCDay() + 6) % 7))
+
+/** Adds to a wall-clock time such as 2026-12-24T10:00. */
+export const addMinutes = (moment: string, minutes: number) =>
+  new Date(asMoment(moment) + minutes * 60_000).toISOString().slice(0, 16)
+
+export const minutesBetween = (start: string, end: string) =>
+  (asMoment(end) - asMoment(start)) / 60_000
+
+const asMoment = (moment: string) => Date.parse(`${moment.slice(0, 16)}:00Z`)
+
+/** "11–17 January", with the year when it is not this year. */
+export function formatDays(start: string, end: string, today: string): string {
+  const sameYear = start.slice(0, 4) === today.slice(0, 4) && end.slice(0, 4) === today.slice(0, 4)
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: sameYear ? undefined : 'numeric',
+    timeZone: 'UTC',
+  }).formatRange(asDay(start), asDay(end))
+}
+
+export const formatWeekday = (date: string) => print(date, { weekday: 'short', day: 'numeric' })
+
+export function formatOverlap(conflicts: { title: string; minutes: number }[]): string {
+  const [first, ...rest] = conflicts
+  const hours = Math.floor(first.minutes / 60)
+  const minutes = first.minutes % 60
+  const length = [hours && `${hours} h`, minutes && `${minutes} min`].filter(Boolean).join(' ')
+  return `Overlaps ${first.title} by ${length}${rest.length ? ` and ${rest.length} more` : ''}`
+}
+
 /** The calendar day and clock time of a timestamp in the user's timezone. */
 export function localParts(timestamp: string, timeZone: string): { day: string; time: string } {
   const moment = new Date(timestamp)

@@ -32,7 +32,9 @@ def database():
 @pytest.fixture
 def client(database):
     with get_engine().begin() as connection:
-        connection.execute(text("TRUNCATE change, change_set, task RESTART IDENTITY CASCADE"))
+        connection.execute(
+            text("TRUNCATE change, change_set, task, event RESTART IDENTITY CASCADE")
+        )
         connection.execute(text("DELETE FROM list WHERE NOT is_inbox"))
         connection.execute(text("UPDATE list SET deleted_at = NULL"))
     with TestClient(app) as test_client:

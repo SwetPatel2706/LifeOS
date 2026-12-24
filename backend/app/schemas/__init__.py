@@ -1,10 +1,18 @@
 from datetime import date, datetime, time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    NaiveDatetime,
+    StringConstraints,
+    field_validator,
+)
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 ListName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Location = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Priority = Literal["none", "low", "medium", "high"]
 Status = Literal["todo", "done"]
 Duration = Annotated[int, Field(ge=1, le=1440)]
@@ -54,11 +62,42 @@ class TaskPatch(Input):
         return value
 
 
+class EventIn(Input):
+    """Times are wall-clock times in the user's timezone, like those of tasks."""
+
+    title: Title
+    description: str = ""
+    location: Location = ""
+    start_at: NaiveDatetime
+    end_at: NaiveDatetime
+
+
+class EventPatch(Input):
+    title: Title | None = None
+    description: str | None = None
+    location: Location | None = None
+    start_at: NaiveDatetime | None = None
+    end_at: NaiveDatetime | None = None
+
+    @field_validator("*")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("cannot be empty")
+        return value
+
+
+class ConflictOut(BaseModel):
+    title: str
+    minutes: int
+
+
 class Written(BaseModel):
     """The result of a write. `change_set_id` is what Undo needs."""
 
     id: int
     change_set_id: int | None
+    conflicts: list[ConflictOut] = []
 
 
 class ListOut(BaseModel):
@@ -95,6 +134,25 @@ class TaskDetail(TaskOut):
     subtasks: list[TaskOut]
 
 
+class EventOut(BaseModel):
+    id: int
+    title: str
+    description: str
+    location: str
+    start_at: NaiveDatetime
+    end_at: NaiveDatetime
+
+
+class CalendarOut(BaseModel):
+    events: list[EventOut]
+    tasks: list[TaskOut]
+
+
+class SlotOut(BaseModel):
+    start: NaiveDatetime
+    end: NaiveDatetime
+
+
 class FieldChange(BaseModel):
     field: str
     before: str | int | None
@@ -102,7 +160,7 @@ class FieldChange(BaseModel):
 
 
 class ActivityItem(BaseModel):
-    entity_type: Literal["list", "task"]
+    entity_type: Literal["list", "task", "event"]
     entity_id: int
     label: str
     fields: list[FieldChange]
@@ -125,3 +183,6 @@ class Meta(BaseModel):
     timezone: str
     today: date
     counts: dict[str, int]
+    working_days: list[int]
+    work_start: time
+    work_end: time

@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import activity, lists, meta, tasks
+from app.api import activity, calendar, events, lists, meta, tasks
 from app.config import get_settings
 from app.db import migrate
 from app.errors import DomainError
@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LifeOS", lifespan=lifespan)
-for module in (meta, lists, tasks, activity):
+for module in (meta, lists, tasks, events, calendar, activity):
     app.include_router(module.router)
 
 

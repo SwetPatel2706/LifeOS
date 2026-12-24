@@ -18,5 +18,13 @@ export const useTasks = (query: TaskQuery) =>
 export const useTask = (id: number) =>
   useQuery({ queryKey: ['task', id], queryFn: () => api.task(id), retry: false })
 
+export const useCalendar = (start: string, end: string) =>
+  useQuery({
+    queryKey: ['calendar', start, end],
+    queryFn: () => api.calendar(start, end),
+    refetchInterval: 60_000,
+    placeholderData: keepPreviousData,
+  })
+
 export const useActivity = (actor?: 'user' | 'ai') =>
   useQuery({ queryKey: ['activity', actor ?? 'all'], queryFn: () => api.activity(actor) })

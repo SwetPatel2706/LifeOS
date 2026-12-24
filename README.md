@@ -2,7 +2,7 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phase 1 (tasks and lists) is complete: lists, tasks, subtasks, smart views, search, and an activity log with undo. The calendar (phase 2) and assistant (phase 3) are not built yet, so no model key is needed.
+Status: phases 1 (tasks and lists) and 2 (calendar) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, and overlap warnings. The assistant (phase 3) is not built yet, so no model key is needed.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ cd backend && uv run ruff check . && uv run pytest
 cd frontend && npm run lint && npm test && npm run build
 ```
 
-Browser tests at phone and laptop widths. They need Google Chrome and free ports 8010 and 5183.
+Browser tests at phone and laptop widths. They need Google Chrome and free ports 8010, 8011, 5183 and 5184. Both widths run at the same time, each with its own database.
 
 ```bash
 cd frontend && npm run e2e

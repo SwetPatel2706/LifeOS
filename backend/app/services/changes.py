@@ -1,31 +1,35 @@
 """The change log. Every write goes through `Writer`, so every write can be undone."""
 
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Change, ChangeSet, Task, TaskList
+from app.models import Change, ChangeSet, Event, Task, TaskList
 
-ENTITIES: dict[str, type[Task] | type[TaskList]] = {"task": Task, "list": TaskList}
+Entity = Task | TaskList | Event
+ENTITIES: dict[str, type[Entity]] = {"task": Task, "list": TaskList, "event": Event}
 
 
 def now() -> datetime:
     return datetime.now().astimezone()
 
 
-def snapshot(entity: Task | TaskList) -> dict[str, Any]:
+def snapshot(entity: Entity) -> dict[str, Any]:
     """The row as JSON-safe values, without the columns the database fills in."""
     values = {}
     for column in entity.__table__.columns:
         if column.name in ("id", "created_at"):
             continue
         value = getattr(entity, column.name)
+        if isinstance(value, datetime):
+            # One form for the same moment, whichever timezone it was read in.
+            value = value.astimezone(UTC)
         values[column.name] = value.isoformat() if isinstance(value, date | time) else value
     return values
 
 
-def restore(entity: Task | TaskList, name: str, value: Any) -> None:
+def restore(entity: Entity, name: str, value: Any) -> None:
     """Set one column from its snapshot form."""
     if value is not None:
         kind = entity.__table__.columns[name].type.python_type
@@ -41,16 +45,16 @@ class Writer:
         self.session = session
         self.actor = actor
         self._before: dict[tuple[str, int], dict[str, Any] | None] = {}
-        self._entities: dict[tuple[str, int], Task | TaskList] = {}
+        self._entities: dict[tuple[str, int], Entity] = {}
 
-    def create(self, entity: Task | TaskList) -> None:
+    def create(self, entity: Entity) -> None:
         self.session.add(entity)
         self.session.flush()
         key = (entity.__tablename__, entity.id)
         self._before[key] = None
         self._entities[key] = entity
 
-    def update(self, entity: Task | TaskList, **values: Any) -> None:
+    def update(self, entity: Entity, **values: Any) -> None:
         key = (entity.__tablename__, entity.id)
         if key not in self._entities:
             self._before[key] = snapshot(entity)

@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AskProvider } from '@/components/AskProvider'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import { ActivityPage } from './features/activity/ActivityPage'
 import { ListsPage } from './features/shell/ListsPage'
@@ -10,6 +12,9 @@ import { ListPage } from './features/tasks/ListPage'
 import { Page } from './features/tasks/Page'
 import { SearchPage } from './features/tasks/SearchPage'
 import { SmartViewPage, TodayPage } from './features/tasks/SmartViewPage'
+
+// The calendar library is large, so it loads only when the calendar is opened.
+const CalendarPage = lazy(() => import('./features/calendar/CalendarPage'))
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
@@ -37,7 +42,11 @@ export default function App() {
               <Route path="all" element={<SmartViewPage view="all" />} />
               <Route path="search" element={<SearchPage />} />
               <Route path="activity" element={<ActivityPage />} />
-              <Route path="calendar" element={<ComingSoon title="Calendar" phase={2} />} />
+              <Route path="calendar" element={
+                  <Suspense fallback={<Skeleton className="h-full" />}>
+                    <CalendarPage />
+                  </Suspense>
+                } />
               <Route path="assistant" element={<ComingSoon title="Assistant" phase={3} />} />
               <Route path="settings" element={<ComingSoon title="Settings" phase={5} />} />
               <Route path="*" element={<Page title="Not found"><EmptyNote>There is nothing here.</EmptyNote></Page>} />

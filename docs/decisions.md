@@ -29,10 +29,19 @@
 | 2026-12-24 | shadcn/ui with Radix (`radix-nova`), Inter and Newsreader bundled locally. Controls are 44px below 768px. | Plan tokens and touch targets; no font CDN. |
 | 2026-12-24 | Backend tests use a `lifeos_test` PostgreSQL database; browser tests use `lifeos_e2e` and the installed Google Chrome. | Tests the real migrations without a browser download. |
 | 2026-12-24 | Deleting a task by hand asks for confirmation, and can still be undone. | Owner's choice. |
+| 2026-12-24 | Working time defaults to every day, 09:00–21:00, stored in settings until the Settings screen arrives. | Owner's choice. |
+| 2026-12-24 | Events are timed only, no all-day events. | Owner's choice; matches the plan's data model. |
+| 2026-12-24 | Today lists an unfinished task planned for an earlier day, with no due date, together with the overdue ones. | Owner's choice. |
+| 2026-12-24 | FullCalendar 7.2.0 through `@fullcalendar/react` (MIT parts only), with its classic theme set to the design tokens. Loaded only on the calendar page. | Version 7 replaced the separate plugin packages. Keeps the first load small. |
+| 2026-12-24 | The API takes and returns event times as wall-clock times in the settings timezone and stores UTC. The grid is told all times are UTC, so it shows them unchanged. | Same form as task times, and correct whatever the browser's timezone is. |
+| 2026-12-24 | An overlap is saved first, then the popover offers "Find another slot" (next free time from there, never in the past, within 14 days) or "Keep both". Away from the calendar grid the overlap is in the saved message. | Nothing is lost if the popover is ignored, and Undo still works. |
+| 2026-12-24 | Finished tasks stay on the calendar, faded, and take no time. Overlapping blocks sit side by side. | Plan was silent; keeps a record of the day and keeps both readable. |
+| 2026-12-24 | The unscheduled column holds unfinished main tasks without a start time. Subtasks can be timed from their own panel. Below 1200px it opens as a sheet, and each task has a Schedule button. | Keeps the column short, and gives every drag a tap alternative. |
+| 2026-12-24 | `plan` orders by overdue, deadline, priority, then shortest first. A task is at risk when it ends after its deadline or finds no place before it. It has no button until phase 4. | Plan section 8; Plan my day belongs to phase 4. |
+| 2026-12-24 | Phone and laptop browser tests run side by side on their own ports and databases. | Half the waiting time. |
 
 ## Open
 
-- Today drops an unfinished task planned for an earlier day if it has no due date. Suggested: list it with the overdue ones. Not yet decided.
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
 - Local fallback model.
@@ -40,6 +49,8 @@
 - CopilotKit's dependencies have `npm audit` warnings. Recheck when phase 3 uses it again.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
+
+Phase 2 added FullCalendar 7.2.0 and temporal-polyfill, which it requires.
 
 Phase 1 added Alembic, TanStack Query 5, React Router 8, shadcn 4.24.1, radix-ui 1.9, Playwright.
 
