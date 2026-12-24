@@ -30,6 +30,14 @@ Everything except the assistant works without a model. `.env.example` shows how 
 
 There is no sign-in, so keep it on your own machine. To try the phone layout, use your browser's device toolbar.
 
+## Sample data
+
+To show LifeOS with made-up tasks and events, start the API like this instead. It uses a database of its own (`lifeos_demo`), so your own data stays as it is. Each start begins afresh; add `--keep` to go on with the last demo.
+
+```bash
+cd backend && uv run python -m app.demo
+```
+
 ## Check
 
 ```bash
