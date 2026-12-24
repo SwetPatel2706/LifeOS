@@ -1,0 +1,110 @@
+{
+  "skills": {
+    "copilotkit-agui": {
+      "commit": "8d78cf908844a30d2909f7da4eb8cb6f51fa02ad",
+      "computedHash": "ba164e43d65e3c7ca8aaa0166b6eb604062d66d03dc6269ed702240283ce804b",
+      "skillPath": "skills/copilotkit-agui/SKILL.md",
+      "source": "CopilotKit/skills",
+      "sourceType": "github"
+    },
+    "copilotkit-debug": {
+      "commit": "8d78cf908844a30d2909f7da4eb8cb6f51fa02ad",
+      "computedHash": "ef01a7df44468cec0d00a8747044c2e6ccefb2ec33c0070cc6f299811c162cd6",
+      "skillPath": "skills/copilotkit-debug/SKILL.md",
+      "source": "CopilotKit/skills",
+      "sourceType": "github"
+    },
+    "copilotkit-develop": {
+      "commit": "8d78cf908844a30d2909f7da4eb8cb6f51fa02ad",
+      "computedHash": "d8adfc515234f698f1eafa5a9739a4635280b19e4d48519eb41de03a70c5f415",
+      "skillPath": "skills/copilotkit-develop/SKILL.md",
+      "source": "CopilotKit/skills",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "7cc661ea2f63568045e62e654fb1f5dc7beabc71",
+      "computedHash": "c7352a891661cb363b34efb64ff6d5156dec150f3959f52d6582f054e1502cec",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "gemini-api-dev": {
+      "commit": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+      "computedHash": "5bc1314f484d47bcce05c7ad47a2f77709756a2bf57a93c663842306d78be429",
+      "skillPath": "skills/gemini-api-dev/SKILL.md",
+      "source": "google-gemini/gemini-skills",
+      "sourceType": "github"
+    },
+    "langchain-dependencies": {
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
+      "computedHash": "1fc9bea587d8ceaae2b7010770db38493029f064a0066e446a8d832d3edb81bd",
+      "skillPath": "skills/.legacy/langchain-dependencies/SKILL.md",
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github"
+    },
+    "langchain-fundamentals": {
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
+      "computedHash": "148190b877c7711144687aafe4e33e51efc8fe71f94dfc9f4dab187e8101dc29",
+      "skillPath": "skills/.legacy/langchain-fundamentals/SKILL.md",
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github"
+    },
+    "langgraph-fundamentals": {
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
+      "computedHash": "96685d0e58c75ad2be40981e298218ef773b49f6359936d9e8e36be3fe5a6e9d",
+      "skillPath": "skills/.legacy/langgraph-fundamentals/SKILL.md",
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github"
+    },
+    "langgraph-human-in-the-loop": {
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
+      "computedHash": "670d4ec660b3283bded446f8180a50f7820f10fb4e78ad57bfc0ecd79b027e32",
+      "skillPath": "skills/.legacy/langgraph-human-in-the-loop/SKILL.md",
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github"
+    },
+    "langgraph-persistence": {
+      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
+      "computedHash": "92a060abd9119241fca2ebb175cbd32abd4a2a8e194a140e9814ad109a79a584",
+      "skillPath": "skills/.legacy/langgraph-persistence/SKILL.md",
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github"
+    },
+    "playwright-best-practices": {
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "tailwind-design-system": {
+      "commit": "dcc9d9131f7005a1b21e215919c591c916f7900f",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1",
+      "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "tanstack-query-best-practices": {
+      "commit": "b2fc14c974b2ca09b38de09c28237f240175205b",
+      "computedHash": "7e22c25af6f7dd31ab76fb5b1415afe9f49caf613581c04ed04e0e8591ea704a",
+      "skillPath": "skills/tanstack-query/SKILL.md",
+      "source": "DeckardGer/tanstack-agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
