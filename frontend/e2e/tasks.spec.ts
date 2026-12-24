@@ -91,6 +91,7 @@ test('lists: create, rename, delete and undo', async ({ page }) => {
 test('delete a task and search', async ({ page }) => {
   const title = unique('Groceries')
   await page.goto('/')
+  await page.getByRole('button', { name: 'Add task' }).click()
   await addTask(page, title, 'Add a task for today')
   await page.getByRole('searchbox', { name: 'Search tasks' }).fill(title)
   await page.keyboard.press('Enter')

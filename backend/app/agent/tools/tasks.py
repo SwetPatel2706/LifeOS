@@ -5,11 +5,13 @@ from pydantic import Field, NaiveDatetime
 from sqlalchemy.orm import Session
 
 from app.agent.tools.base import ACTOR, Action, Args, Preview, count, difference
+from app.errors import DomainError
 from app.models import Task
 from app.scheduler import DEFAULT_MINUTES, Slot
 from app.schemas import Duration, Priority, Title
 from app.services import calendar, clock, lists, reminders, tasks
 
+SHOWN_SAME = 3
 SHOWN = 50
 # Until phase 5. Remove it when reminders are shown.
 REMINDER_NOTE = "The reminder is saved, but LifeOS cannot show reminders yet. Tell the user."
@@ -88,11 +90,28 @@ class CreateTask(Args):
         description="Only when the user asks to be reminded. The day they said, YYYY-MM-DD. "
         "Add a time, YYYY-MM-DDTHH:MM, only if they said one.",
     )
+    is_new: bool = Field(
+        False, description="Only true when the user wants another task with a similar title."
+    )
+
+
+def _refuse_duplicate(session: Session, args: CreateTask) -> None:
+    """Time for "my essay" belongs to the essay task. Small models tend to add a second one."""
+    if args.start_time is None or args.parent_id is not None or args.is_new:
+        return
+    same = [t for t in tasks.find(session, search=args.title) if t.completed_at is None]
+    if same:
+        found = ", ".join(f'"{task.title}" (task_id {task.id})' for task in same[:SHOWN_SAME])
+        raise DomainError(
+            f"Nothing was created. Already there: {found}. Use update_task to give it this time, "
+            "or create_task with is_new=true if the user wants another one."
+        )
 
 
 def create_task(session: Session, args: CreateTask) -> dict[str, Any]:
+    _refuse_duplicate(session, args)
     remind_at = reminder_time(session, args.remind_at) if args.remind_at else None
-    values = args.given("remind_at")
+    values = args.given("remind_at", "is_new")
     task_id, change_set_id = tasks.create(session, values, ACTOR, remind_at=remind_at)
     result = written(session, "created", task_id, change_set_id)
     if remind_at:
@@ -104,7 +123,7 @@ def create_task(session: Session, args: CreateTask) -> dict[str, Any]:
 def preview_create(session: Session, args: CreateTask) -> Preview:
     fields = [
         {"field": name, "before": None, "after": str(value)}
-        for name, value in args.given("title", "list_id", "parent_id").items()
+        for name, value in args.given("title", "list_id", "parent_id", "is_new").items()
     ]
     return Preview("create", "task", args.title, fields)
 
@@ -201,7 +220,7 @@ def preview_complete(session: Session, args: CompleteTask) -> Preview:
         touches |= {("task", child.id) for child in children}
         note = f"And {count(len(children), 'subtask')}" if children else ""
     fields = difference({"status": task.status}, {"status": status})
-    return Preview("edit", "task", task.title, fields, note, touches)
+    return Preview("edit", "task", task.title, fields, note, touches=touches)
 
 
 class DeleteTask(Args):

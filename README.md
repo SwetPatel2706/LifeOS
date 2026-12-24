@@ -2,7 +2,7 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phases 1 (tasks and lists), 2 (calendar) and 3 (assistant) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, overlap warnings, and an assistant that acts on all of these and asks before significant changes. Reminders are saved but not shown yet (phase 5).
+Status: phases 1 (tasks and lists), 2 (calendar), 3 (assistant) and 4 (daily planning) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, overlap warnings, an assistant that acts on all of these and asks before significant changes, and a Today screen that plans the day and replans it when a task slips. Reminders are saved but not shown yet (phase 5).
 
 ## Requirements
 

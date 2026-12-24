@@ -1,6 +1,7 @@
 import type { Interrupt } from '@ag-ui/client'
 import {
   BellIcon,
+  CalendarClockIcon,
   CalendarIcon,
   CircleCheckIcon,
   ListIcon,
@@ -28,8 +29,9 @@ const verbs: Record<string, string> = {
   reopened: 'Reopened',
   deleted: 'Deleted',
   set: 'Reminder saved',
+  planned: 'Plan applied',
 }
-const icons = { task: SquareIcon, event: CalendarIcon, list: ListIcon, reminder: BellIcon }
+const icons = { task: SquareIcon, event: CalendarIcon, list: ListIcon, reminder: BellIcon, plan: CalendarClockIcon }
 
 const moment = (value: string, today: string) => {
   const [day, time] = value.split('T')
@@ -72,6 +74,7 @@ function OpenLink({ kind, item }: { kind: Change['kind']; item: Item }) {
       </Button>
     )
   }
+  if (kind === 'plan') return null
   const to =
     kind === 'event' ? `/calendar?date=${item.start_at?.slice(0, 10)}` : `/lists/${item.id}`
   return (
@@ -102,6 +105,11 @@ export function ChangeCard({ change, today }: { change: Change; today: string })
             {item.title}
           </span>
           {line && <span className="text-xs text-muted-foreground">{line}</span>}
+          {change.lines?.map((each) => (
+            <span key={each} className="text-xs break-words text-muted-foreground">
+              {each}
+            </span>
+          ))}
           {change.remind_at && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <BellIcon className="size-3" aria-hidden="true" />
@@ -207,6 +215,7 @@ type ReviewItem = {
   title: string
   fields: Field[]
   note: string
+  lines?: string[]
 }
 const reviewVerbs = { create: 'Add', edit: 'Change', delete: 'Delete' }
 
@@ -236,13 +245,18 @@ export function ReviewCard({
           <li key={index} className="flex flex-col gap-0.5 border-b pb-3 last:border-0 last:pb-0">
             <span className="break-words">
               <span className={item.verb === 'delete' ? 'text-destructive' : 'text-ai'}>
-                {reviewVerbs[item.verb]} {item.kind}
+                {item.kind === 'plan' ? 'New plan' : `${reviewVerbs[item.verb]} ${item.kind}`}
               </span>{' '}
               <span className="font-medium">{item.title}</span>
             </span>
             {item.fields.map((field) => (
               <span key={field.field} className="text-xs break-words text-muted-foreground">
                 {describeField(field, item.verb === 'create')}
+              </span>
+            ))}
+            {item.lines?.map((line) => (
+              <span key={line} className="text-xs break-words">
+                {line}
               </span>
             ))}
             {item.note.startsWith('Overlaps') ? (

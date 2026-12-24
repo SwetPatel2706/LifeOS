@@ -7,11 +7,13 @@ from langchain_core.tools import BaseTool, tool
 from langgraph.types import interrupt
 from pydantic import Field
 
-from app.agent.tools import events, lists, reminders, tasks
+from app.agent.tools import events, lists, plans, reminders, tasks
 from app.agent.tools.base import Action
 
 ACTIONS: dict[str, Action] = {
-    action.name: action for module in (tasks, lists, events, reminders) for action in module.ACTIONS
+    action.name: action
+    for module in (tasks, lists, events, reminders, plans)
+    for action in module.ACTIONS
 }
 
 ASK_USER = "ask_user"

@@ -13,6 +13,7 @@ from app.schemas import Duration, Location, Title
 from app.services import calendar, clock, events
 
 MOMENT = "YYYY-MM-DDTHH:MM, in the user's own time."
+LOOK_AHEAD = timedelta(days=14)
 MAX_DAYS = 62
 
 
@@ -58,14 +59,21 @@ def list_events(session: Session, args: Days) -> dict[str, Any]:
     _check_range(args.start, args.end)
     first, last = calendar.day_range(args.start, args.end)
     last += date.resolution
-    return {
-        "events": [
-            event_card(session, event) for event in calendar.events_between(session, first, last)
-        ],
-        "tasks": [
-            task_card(session, task) for task in calendar.tasks_between(session, first, last)
-        ],
+    events_found = calendar.events_between(session, first, last)
+    tasks_found = calendar.tasks_between(session, first, last)
+    result: dict[str, Any] = {
+        "events": [event_card(session, event) for event in events_found],
+        "tasks": [task_card(session, task) for task in tasks_found],
     }
+    # Asked about the wrong day: show what comes next, so "my meeting" is still found.
+    until = last + LOOK_AHEAD
+    if not events_found:
+        later = calendar.events_between(session, last, until)
+        result["next_events"] = [event_card(session, event) for event in later[:5]]
+    if not tasks_found:
+        planned = calendar.tasks_between(session, last, until)
+        result["next_tasks"] = [task_card(session, task) for task in planned[:5]]
+    return result
 
 
 class CreateEvent(Args):

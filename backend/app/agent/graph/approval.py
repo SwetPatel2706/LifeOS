@@ -98,6 +98,7 @@ class Review(AgentMiddleware):
                 "title": preview.title,
                 "fields": preview.fields,
                 "note": preview.note,
+                "lines": preview.lines,
             }
             for call_id, preview in to_approve.items()
         }

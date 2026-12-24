@@ -195,3 +195,69 @@ class ConversationOut(BaseModel):
     id: UUID
     title: str
     updated_at: datetime
+
+
+class PlanIn(Input):
+    """Empty: plan the day. With a task: give it more minutes, or move it to tomorrow."""
+
+    task_id: int | None = None
+    more_minutes: Annotated[int, Field(ge=5, le=480)] | None = None
+    tomorrow: bool = False
+
+
+class PlanApply(Input):
+    tomorrow: list[int] = []
+
+
+class Placement(BaseModel):
+    planned_date: date | None
+    start_time: time | None
+    duration_min: int | None
+
+
+class PlanMove(BaseModel):
+    task_id: int
+    title: str
+    change: Literal["placed", "moved", "extended", "postponed"]
+    before: Placement
+    after: Placement
+    before_slot: SlotOut | None = None
+    after_slot: SlotOut | None = None
+    due_date: date | None
+    due_time: time | None
+    late: bool  # would end after its deadline
+    overlaps: list[str] = []  # what it already overlapped, which the user had accepted
+
+
+class PlanLeft(BaseModel):
+    """A task that does not fit today."""
+
+    task_id: int
+    title: str
+    before: Placement
+    after: Placement
+    tomorrow: Placement
+    due_date: date | None
+    due_time: time | None
+    late: bool
+    late_tomorrow: bool
+
+
+class PlanBlock(BaseModel):
+    kind: Literal["event", "task"]
+    id: int
+    title: str
+    start: NaiveDatetime
+    end: NaiveDatetime
+    change: str | None = None
+
+
+class PlanOut(BaseModel):
+    id: int | None = None  # None when there is nothing to apply
+    title: str
+    summary: str
+    reason: str
+    moves: list[PlanMove] = []
+    left: list[PlanLeft] = []
+    current: list[PlanBlock] = []
+    proposed: list[PlanBlock] = []

@@ -91,6 +91,16 @@ class Conversation(Base):
     updated_at: Mapped[datetime] = mapped_column(Timestamp)
 
 
+class Plan(Base):
+    """A proposed plan, kept until its day is over so that what was reviewed is what is applied."""
+
+    __tablename__ = "plan"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[date]
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
 class ChangeSet(Base):
     __tablename__ = "change_set"
 

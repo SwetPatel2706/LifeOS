@@ -20,11 +20,13 @@ export type Item = {
 /** A change the assistant made. */
 export type Change = {
   action: string
-  kind: 'task' | 'event' | 'list' | 'reminder'
+  kind: 'task' | 'event' | 'list' | 'reminder' | 'plan'
   item: Item
   change_set_id: number | null
   conflicts?: Conflict[]
   remind_at?: string
+  /** What happened to each task of a plan. */
+  lines?: string[]
 }
 
 /** Something it looked up. */
@@ -100,10 +102,11 @@ export function toBlocks(messages: Readonly<Message>[]): Block[] {
 const lastUser = (blocks: Block[]) => blocks.findLastIndex((block) => block.type === 'user') + 1
 
 const working: [RegExp, string][] = [
+  [/^propose_/, 'Planning…'],
   [/^list_|^find_/, 'Looking it up…'],
   [/^create_/, 'Adding…'],
   [/^delete_/, 'Deleting…'],
-  [/^(update|complete|rename|set)_/, 'Saving…'],
+  [/^(update|complete|rename|set|apply)_/, 'Saving…'],
 ]
 
 /** What the assistant is doing now, from the last tool call without a result. */

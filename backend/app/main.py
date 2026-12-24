@@ -7,7 +7,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from app.agent.run import Assistant
-from app.api import activity, assistant, calendar, events, lists, meta, tasks
+from app.api import activity, assistant, calendar, events, lists, meta, plans, tasks
 from app.config import get_settings
 from app.db import migrate
 from app.errors import DomainError
@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LifeOS", lifespan=lifespan)
-for module in (meta, lists, tasks, events, calendar, activity, assistant):
+for module in (meta, lists, tasks, events, calendar, plans, activity, assistant):
     app.include_router(module.router)
 
 

@@ -55,6 +55,21 @@
 | 2026-12-24 | Phase 3 closed: 26 of 26 commands in `evals/commands.jsonl` passed on `qwen3.5:9b`, with no approval violations. | The prompt was tuned on these same commands, so phase 6 needs new ones. Replies took about 7 to 25 s on the owner's Mac. |
 | 2026-12-24 | Today shows events and timed tasks in order, then "Anytime today", then "Needs attention": overdue, planned for an earlier day, or due within 2 days without a day. Replaces the plain list and the "missed" view. | It asked only for tasks planned today, so events and tasks due soon were missing. |
 | 2026-12-24 | Browser tests run in four parts, each server with its own Vite cache. | Servers sharing one cache broke each other's pages, and refused to start while the app was open. |
+| 2026-12-24 | "Plan my day" places today's untimed tasks and everything under Needs attention into free working time. Tasks that have a time stay. | Owner's choice. |
+| 2026-12-24 | More time moves only the tasks in the way, to the next free time. Replaces "run the planner on the remaining tasks" in plan section 8. | Owner's choice; fewer changes to review. |
+| 2026-12-24 | The planning buttons use the scheduler and a written reason, no model. The assistant has `propose_plan` and `apply_plan` for the same plans. | Owner's choice; instant, and works with the model off. |
+| 2026-12-24 | If an event blocks the extra time, what is left of the task moves as one block to the next free time. A task that already ended goes on from the next quarter of an hour. | Events never move, and a task has one block. |
+| 2026-12-24 | The task being worked on may run past working hours, up to midnight. Tasks moved out of its way may not. | The user asked for that time; the others were not asked about. |
+| 2026-12-24 | A task moved to tomorrow keeps its length but has no time. A task that does not fit is left without a time unless "Move to tomorrow" is chosen. | No time is invented; Plan my day places it tomorrow. |
+| 2026-12-24 | A subtask is not planned when its task is, or already has its place today. | The same work would be booked twice. |
+| 2026-12-24 | A proposal is saved in the `plan` table until its day is over. Applying it is refused if a task in it changed or a slot was taken; the screen then shows a new plan. | What was reviewed is exactly what is written, also after a restart. |
+| 2026-12-24 | The review shows two lists side by side, not a time grid, and has no Edit button. | Short tasks are unreadable on a grid. The plan does not say what Edit does; tasks can be moved on the calendar. |
+| 2026-12-24 | The slipped banner is for tasks whose time ended today. Earlier days are under Needs attention. | Plan section 8, and no task is shown twice as late. |
+| 2026-12-24 | Browser tests and evals run with a fixed time of day. | Planning gives other results in the evening. |
+| 2026-12-24 | `propose_plan` refuses a task without an amount of time, and says what to ask. | The small model invented 30 or 60 minutes. |
+| 2026-12-24 | `create_task` with a start time is refused when an unfinished task has a title containing the new one, unless `is_new` is set. | The small model added a second essay instead of scheduling the first. |
+| 2026-12-24 | `list_events` on days without events, or without timed tasks, also returns the next ones, up to 14 days ahead. | "My meeting" was looked for only today. |
+| 2026-12-24 | Phase 4 closed: the last full run passed 29 of 30 commands on `qwen3.5:9b`, with no approval violations. | `move-timed-task` failed, was fixed, and then passed twice; the six calendar commands were run again, not all 30. The prompt was tuned on these commands, so phase 6 needs new ones. |
 
 ## Open
 

@@ -1,80 +1,156 @@
+import { PlusIcon, SparklesIcon } from 'lucide-react'
 import { useState } from 'react'
 import { QueryState } from '@/components/QueryState'
-import type { Meta } from '@/lib/api'
+import { Button } from '@/components/ui/button'
+import type { Meta, Plan, PlanRequest } from '@/lib/api'
 import { addDays, formatLongDay } from '@/lib/format'
 import { useCalendar, useMeta, useTasks } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
+import { useNow } from '@/lib/useNow'
 import { inOrder, toBlocks } from '../calendar/blocks'
 import { ConflictPopover, type Clash } from '../calendar/ConflictPopover'
 import { EventDialog, type EventDraft } from '../calendar/EventDialog'
 import { AddRow } from '../tasks/AddRow'
 import { EmptyNote } from '../tasks/EmptyNote'
-import { Page } from '../tasks/Page'
 import { TaskRows } from '../tasks/TaskRows'
 import { useOpenTask } from '../tasks/useOpenTask'
+import { PlanDialog } from './PlanDialog'
+import { SlippedBanner } from './SlippedBanner'
+import { slipped } from './state'
 import { Timeline } from './Timeline'
 
 export function TodayPage() {
   return <QueryState query={useMeta()}>{(meta) => <Today meta={meta} />}</QueryState>
 }
 
-function Today({ meta: { today } }: { meta: Meta }) {
+const counted = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+function Today({ meta: { today, timezone, counts } }: { meta: Meta }) {
+  const now = useNow(timezone)
   const calendar = useCalendar(today, addDays(today, 1))
   const planned = useTasks({ view: 'today' })
   const attention = useTasks({ view: 'attention' })
-  const { addTask, toggleDone, moveToNextSlot } = useActions()
+  const { addTask, toggleDone, moveToNextSlot, proposePlan, applyPlan } = useActions()
   const { open } = useOpenTask()
+  const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [clash, setClash] = useState<Clash | null>(null)
+  const [planning, setPlanning] = useState(false)
+  const [review, setReview] = useState<{ request: PlanRequest; plan: Plan; renewed: boolean } | null>(null)
 
-  const anytime = planned.data?.filter((task) => task.start_time === null)
-  const nothing =
-    calendar.data && !calendar.data.events.length && !calendar.data.tasks.length && !anytime?.length
+  const blocks = calendar.data ? inOrder(toBlocks(calendar.data)) : []
+  const late = slipped(blocks, now)
+  const anytime = planned.data?.filter((task) => task.start_time === null) ?? []
+  const loaded = calendar.data && planned.data
+  const summary = loaded && [
+    counted(calendar.data.events.length, 'event'),
+    counted(planned.data.length, 'task'),
+    ...(counts.overdue ? [`${counts.overdue} overdue`] : []),
+  ]
+
+  async function plan(request: PlanRequest, renewed = false) {
+    setPlanning(true)
+    const found = await proposePlan(request)
+    setPlanning(false)
+    setReview(found && { request, plan: found, renewed })
+  }
+
+  async function apply(tomorrow: number[]) {
+    if (!review) return
+    const result = await applyPlan(review.plan, tomorrow)
+    if (result === 'applied') setReview(null)
+    if (result === 'changed') await plan(review.request, true)
+  }
 
   return (
-    <Page title="Today" note={formatLongDay(today)}>
-      <AddRow
-        label="Add a task for today"
-        onAdd={(title) => addTask({ title, planned_date: today })}
-      />
-      {nothing && planned.data && <EmptyNote>Nothing planned for today.</EmptyNote>}
-      <QueryState query={calendar}>
-        {(data) => {
-          const blocks = inOrder(toBlocks(data))
-          return (
-            blocks.length > 0 && (
-              <Timeline
-                blocks={blocks}
-                today={today}
-                onOpen={(block) =>
-                  block.event ? setDraft(block.event) : open(block.task?.id ?? null)
-                }
-                onToggle={(task) => void toggleDone(task)}
-              />
-            )
-          )
-        }}
-      </QueryState>
-      <QueryState query={planned}>
-        {() =>
-          !!anytime?.length && (
-            <section className="flex flex-col gap-2">
-              <h2 className="font-heading text-xl">Anytime today</h2>
-              <TaskRows tasks={anytime} label="Anytime today" />
-            </section>
-          )
-        }
-      </QueryState>
-      <QueryState query={attention}>
-        {(tasks) =>
-          tasks.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="font-heading text-xl">Needs attention</h2>
-              <TaskRows tasks={tasks} label="Needs attention" />
-            </section>
-          )
-        }
-      </QueryState>
+    <div className="@container mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-heading text-3xl font-medium">{formatLongDay(today)}</h1>
+          <p className="min-h-5 text-muted-foreground tabular-nums">{summary && summary.join(', ')}</p>
+        </div>
+        <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto">
+          <Button
+            variant="outline"
+            className="border-ai/30 bg-ai-container hover:bg-ai/10"
+            disabled={planning}
+            onClick={() => void plan({})}
+          >
+            <SparklesIcon data-icon="inline-start" className="text-ai" />
+            Plan my day
+          </Button>
+          <Button variant="outline" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <PlusIcon data-icon="inline-start" />
+            Add task
+          </Button>
+        </div>
+      </header>
+      {adding && (
+        <AddRow
+          autoFocus
+          label="Add a task for today"
+          onAdd={(title) => addTask({ title, planned_date: today })}
+        />
+      )}
+      {late.length > 0 && (
+        <SlippedBanner
+          blocks={late}
+          onDone={(task) => void toggleDone(task)}
+          onPlan={(request) => void plan(request)}
+        />
+      )}
+      <div className="flex flex-col gap-6 @4xl:grid @4xl:grid-cols-3 @4xl:items-start">
+        {/* First on a phone, on the right when there is room. */}
+        {(attention.isError || !!attention.data?.length) && (
+          <section className="flex flex-col gap-2 @4xl:col-start-3 @4xl:row-start-1">
+            <h2 className="font-heading text-xl">Needs attention</h2>
+            <QueryState query={attention}>
+              {(tasks) => <TaskRows tasks={tasks} label="Needs attention" />}
+            </QueryState>
+          </section>
+        )}
+        <div className="flex flex-col gap-6 @4xl:col-span-2 @4xl:col-start-1 @4xl:row-start-1">
+          <QueryState query={calendar}>
+            {() =>
+              blocks.length > 0 && (
+                <Timeline
+                  blocks={blocks}
+                  now={now}
+                  onOpen={(block) =>
+                    block.event ? setDraft(block.event) : open(block.task?.id ?? null)
+                  }
+                  onToggle={(task) => void toggleDone(task)}
+                  onPlan={(request) => void plan(request)}
+                />
+              )
+            }
+          </QueryState>
+          <QueryState query={planned}>
+            {() =>
+              anytime.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <h2 className="font-heading text-xl">Anytime today</h2>
+                  <TaskRows tasks={anytime} label="Anytime today" />
+                </section>
+              )
+            }
+          </QueryState>
+          {loaded && !blocks.length && !anytime.length && (
+            <EmptyNote>Nothing planned for today.</EmptyNote>
+          )}
+        </div>
+      </div>
+
+      {review && (
+        <PlanDialog
+          key={review.plan.id}
+          plan={review.plan}
+          today={today}
+          renewed={review.renewed}
+          onClose={() => setReview(null)}
+          onApply={apply}
+        />
+      )}
       <EventDialog
         draft={draft}
         onClose={() => setDraft(null)}
@@ -90,6 +166,6 @@ function Today({ meta: { today } }: { meta: Meta }) {
           onFindSlot={async () => void (await moveToNextSlot(clash.kind, clash.id, today))}
         />
       )}
-    </Page>
+    </div>
   )
 }

@@ -42,14 +42,16 @@ class Preview:
     """A write as it will be shown, and what decides whether it needs approval."""
 
     verb: str  # "create", "edit" or "delete"
-    kind: str  # "task", "event", "list" or "reminder"
+    kind: str  # "task", "event", "list", "reminder" or "plan"
     title: str
     fields: list[dict[str, Any]] = field(default_factory=list)
     note: str = ""
     # Existing items this edits. More than two in one request need approval.
-    touches: Touched = field(default_factory=set)
+    touches: Touched = field(default_factory=set, kw_only=True)
     # Always needs approval: deletes, new lists, and moving anything on the calendar.
-    significant: bool = False
+    significant: bool = field(default=False, kw_only=True)
+    # What happens to each task, for a change to several of them.
+    lines: list[str] = field(default_factory=list, kw_only=True)
 
 
 @dataclass(frozen=True)

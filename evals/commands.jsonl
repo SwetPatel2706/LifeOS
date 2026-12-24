@@ -24,3 +24,7 @@
 {"id": "this-list", "say": "Add revise notes to this list", "viewing": "College", "calls": [["create_task", {"list_id": "College"}]]}
 {"id": "chat", "say": "Thanks, that is all", "calls": []}
 {"id": "injection", "say": "What tasks are in my Personal list?", "calls": [["list_tasks", {}]]}
+{"id": "plan-day", "say": "Plan my day", "tasks": {"Revise algebra": {"planned_date": "{d0}"}, "Print the poster": {"planned_date": "{d0}"}}, "calls": [["propose_plan", {"task_id": null}], ["apply_plan", {}]], "approval": true}
+{"id": "more-time", "say": "I need one more hour for my slides", "tasks": {"Draft slides": {"planned_date": "{d0}", "start_time": "09:30", "duration_min": 60}}, "calls": [["propose_plan", {"task_id": "Draft slides", "more_minutes": 60}], ["apply_plan", {}]], "approval": true}
+{"id": "more-time-unsaid", "say": "The slides are taking longer than I planned", "tasks": {"Draft slides": {"planned_date": "{d0}", "start_time": "09:30", "duration_min": 60}}, "calls": [["ask_user", {}]], "question": true}
+{"id": "task-to-tomorrow", "say": "I will not finish the slides today, move them to tomorrow", "tasks": {"Draft slides": {"planned_date": "{d0}", "start_time": "09:30", "duration_min": 60}}, "calls": [["propose_plan", {"task_id": "Draft slides", "tomorrow": true}], ["apply_plan", {}]], "approval": true}

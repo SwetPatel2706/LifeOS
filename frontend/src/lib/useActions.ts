@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { useAsk } from '@/components/ask'
-import { api, ApiError, type BlockKind, type EventFields, type Task, type TaskFields, type Written } from './api'
+import { api, ApiError, type BlockKind, type EventFields, type Plan, type PlanRequest, type Task, type TaskFields, type Written } from './api'
 import { formatMoment, formatOverlap } from './format'
 
 /** Every write the screens can make: refresh, then offer Undo. */
@@ -110,8 +110,35 @@ export function useActions() {
       }
     }
 
+    /** Only a suggestion: nothing is saved until it is applied. */
+    async function proposePlan(request: PlanRequest) {
+      try {
+        return await api.proposePlan(request)
+      } catch (error) {
+        fail(error)
+        return null
+      }
+    }
+
+    /** "changed" means the day is no longer the one the plan was made for. */
+    async function applyPlan(plan: Plan, tomorrow: number[]) {
+      try {
+        await done(await api.applyPlan(plan.id!, tomorrow), 'Plan applied')
+        return 'applied'
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'plan_changed') {
+          await refresh()
+          return 'changed'
+        }
+        fail(error)
+        return 'failed'
+      }
+    }
+
     return {
       undo,
+      proposePlan,
+      applyPlan,
       placeTask,
       editEvent,
       moveToNextSlot,

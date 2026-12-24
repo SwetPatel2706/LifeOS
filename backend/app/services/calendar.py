@@ -48,10 +48,10 @@ def tasks_between(session: Session, start: datetime, end: datetime) -> list[Task
         Task.planned_date <= end.date(),
     )
     rows = session.scalars(query.order_by(Task.planned_date, Task.start_time, Task.id))
-    return [task for task in rows if overlap(_task_slot(task), Slot(start, end))]
+    return [task for task in rows if overlap(task_slot(task), Slot(start, end))]
 
 
-def _task_slot(task: Task) -> Slot:
+def task_slot(task: Task) -> Slot:
     start = datetime.combine(task.planned_date, task.start_time)
     return Slot(start, start + timedelta(minutes=task.duration_min or DEFAULT_MINUTES))
 
@@ -62,7 +62,7 @@ def _event_block(session: Session, event: Event) -> Block:
 
 
 def _task_block(task: Task) -> Block:
-    return Block("task", task.id, task.title, _task_slot(task))
+    return Block("task", task.id, task.title, task_slot(task))
 
 
 def block(session: Session, kind: Kind, item_id: int) -> Block | None:
@@ -101,7 +101,7 @@ def overlaps(
 def free_slots(session: Session, start: date, end: date, minutes: int) -> list[Slot]:
     """Free working time from `start` to `end`, both included, but never in the past."""
     first, last = day_range(start, end + timedelta(days=1))
-    first = max(first, _next_quarter(clock.local_now(session)))
+    first = max(first, next_quarter(clock.local_now(session)))
     if last <= first:
         return []
     taken = [item.slot for item in busy(session, first, last)]
@@ -114,7 +114,7 @@ def next_slot(session: Session, kind: Kind, item_id: int) -> Slot | None:
     if item is None:
         raise DomainError("That task has no time on the calendar.")
     duration = item.slot.end - item.slot.start
-    start = max(item.slot.start, _next_quarter(clock.local_now(session)))
+    start = max(item.slot.start, next_quarter(clock.local_now(session)))
     end = datetime.combine(start.date() + timedelta(days=SEARCH_DAYS), time())
     others = [
         other.slot
@@ -125,7 +125,7 @@ def next_slot(session: Session, kind: Kind, item_id: int) -> Slot | None:
     return Slot(gaps[0].start, gaps[0].start + duration) if gaps else None
 
 
-def _next_quarter(at: datetime) -> datetime:
+def next_quarter(at: datetime) -> datetime:
     past = timedelta(minutes=at.minute % 15, seconds=at.second, microseconds=at.microsecond)
     return at - past + timedelta(minutes=15) if past else at
 

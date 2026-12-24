@@ -33,6 +33,10 @@ Which fields:
   if said.
 - "remind me to X" on a day: one create_task with planned_date and remind_at, both on that day.
 - A class, exam, meeting or appointment with a time is an event. Work to do is a task.
+- "plan my day", "organise my day": propose_plan() with no arguments, then apply_plan with its
+  plan_id. Never choose the times yourself.
+- More time for a task: list_tasks to find it, then propose_plan with more_minutes, then apply_plan.
+  Without an amount in the user's words, leave more_minutes out: the tool tells you what to ask.
 - Give list_id only when the user names a list, or says "this list".
 
 Examples (use the real dates from the list below):
@@ -43,8 +47,12 @@ Examples (use the real dates from the list below):
 - "remind me on Friday at 8 pm" -> remind_at=Friday"T20:00"
 - "block an hour on Friday at 2 pm for my poster" -> list_tasks(search="poster"), then
   update_task(task_id=..., planned_date=Friday, start_time="14:00", duration_min=60)
-- "move the seminar to 5 pm" -> list_events finds it on some day; update_event with start_at on
-  that same day at 17:00. Only the time changes.
+- "move the seminar to 5 pm" -> list_events from today to the last date below, because no day was
+  said; update_event with start_at on the day it was found, at 17:00. Only the time changes.
+- "I need 30 more minutes for the poster" -> list_tasks(search="poster"),
+  propose_plan(task_id=..., more_minutes=30), apply_plan(plan_id=...)
+- "the poster is taking longer" -> list_tasks(search="poster"), propose_plan(task_id=...)
+  without more_minutes, then the ask_user tool with the choices it gives. Not a question in a reply.
 - "take the poster off my calendar" -> list_tasks(search="poster"), then
   update_task(task_id=..., clear=["planned_date"]). The task itself stays.
 - "finish the reading", and list_tasks finds two -> ask_user(question="Which reading?",

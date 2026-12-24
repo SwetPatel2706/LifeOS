@@ -96,6 +96,43 @@ export type BlockKind = 'event' | 'task'
 export type Slot = { start: string; end: string }
 export type Conflict = { title: string; minutes: number }
 
+export type PlanBlock = {
+  kind: BlockKind
+  id: number
+  title: string
+  start: string
+  end: string
+  change: string | null
+}
+
+type PlanItem = { task_id: number; title: string; due_date: string | null; due_time: string | null }
+
+export type PlanMove = PlanItem & {
+  change: 'placed' | 'moved' | 'extended' | 'postponed'
+  before_slot: Slot | null
+  /** Null when it moves to tomorrow. */
+  after_slot: Slot | null
+  /** It would end after its deadline. */
+  late: boolean
+}
+
+/** A task that does not fit today. */
+export type PlanLeft = PlanItem & { late: boolean; late_tomorrow: boolean }
+
+export type Plan = {
+  /** Null when there is nothing to apply. */
+  id: number | null
+  title: string
+  reason: string
+  moves: PlanMove[]
+  left: PlanLeft[]
+  current: PlanBlock[]
+  proposed: PlanBlock[]
+}
+
+/** Empty: plan the day. With a task: give it more time, or move it to tomorrow. */
+export type PlanRequest = { task_id?: number; more_minutes?: number; tomorrow?: boolean }
+
 export type Written = { id: number; change_set_id: number | null; conflicts: Conflict[] }
 
 export type View =
@@ -153,6 +190,10 @@ export const api = {
     request<Calendar>('GET', `/calendar?${new URLSearchParams({ start, end })}`),
   nextSlot: (kind: BlockKind, id: number) =>
     request<Slot | null>('GET', `/calendar/next-slot?kind=${kind}&id=${id}`),
+
+  proposePlan: (body: PlanRequest) => request<Plan>('POST', '/plans', body),
+  applyPlan: (id: number, tomorrow: number[]) =>
+    request<Written>('POST', `/plans/${id}/apply`, { tomorrow }),
 
   createEvent: (fields: EventFields) => request<Written>('POST', '/events', fields),
   updateEvent: (id: number, fields: EventFields) =>
