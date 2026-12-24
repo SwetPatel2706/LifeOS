@@ -1,6 +1,9 @@
 {"id": "due-only", "say": "Create an assignment task due tomorrow", "calls": [["create_task", {"due_date": "{d1}", "planned_date": null}]]}
 {"id": "two-tasks", "say": "Add buy milk and call the bank to my tasks", "calls": [["create_task", {}], ["create_task", {}]]}
 {"id": "remind-tomorrow", "say": "Remind me to submit the lab record tomorrow", "calls": [["create_task", {"planned_date": "{d1}", "remind_at": "{d1}"}]]}
+{"id": "remind-event", "say": "Remind me about the project meeting", "calls": [["set_reminder", {"event_id": "Project meeting"}]]}
+{"id": "remind-before-event", "say": "Remind me 30 minutes before the project meeting", "calls": [["set_reminder", {"event_id": "Project meeting", "remind_at": "{d2}T10:30"}]]}
+{"id": "remind-existing-task", "say": "Set a reminder for my gym session", "calls": [["set_reminder", {"task_id": "Gym session"}]]}
 {"id": "remind-at-time", "say": "Remind me to call mum tomorrow at 6 pm", "calls": [["create_task", {"planned_date": "{d1}", "remind_at": "{d1}T18:00"}]]}
 {"id": "schedule-new", "say": "Schedule two hours tomorrow at 10am to prepare for my chemistry viva", "calls": [["create_task", {"planned_date": "{d1}", "start_time": "10:00", "duration_min": 120}]]}
 {"id": "schedule-existing", "say": "Schedule two hours tomorrow at 10am for my history essay", "calls": [["update_task", {"task_id": "Write history essay", "planned_date": "{d1}", "start_time": "10:00", "duration_min": 120}]]}

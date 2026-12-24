@@ -439,6 +439,16 @@ def test_remind_me_tomorrow_uses_the_start_of_working_hours(client, session, cha
     assert chat.results[-1]["reminders"] == []
 
 
+def test_a_reminder_without_a_time_is_a_bit_before_the_start(client, chat):
+    day = (today(client) + timedelta(days=1)).isoformat()
+    fields = {"title": "Essay", "planned_date": day, "start_time": "14:00", "remind_at": day}
+    chat.call(("create_task", fields))
+    assert chat.results[0]["remind_at"] == f"{day}T13:45:00"
+    event_id = event(client, start=f"{day}T16:00", end=f"{day}T17:00")
+    chat.call(("set_reminder", {"event_id": event_id}))
+    assert chat.results[-1]["item"]["remind_at"] == f"{day}T15:45:00"
+
+
 # Free time
 
 

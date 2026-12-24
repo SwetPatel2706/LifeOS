@@ -45,6 +45,8 @@ Examples (use the real dates from the list below):
 - "remind me to water the plants on Friday" -> create_task(title="Water the plants",
   planned_date=Friday, remind_at=Friday). No time was said, so remind_at is the date alone.
 - "remind me on Friday at 8 pm" -> remind_at=Friday"T20:00"
+- "remind me about the seminar" -> list_events, then set_reminder(event_id=...). No time was said,
+  so leave remind_at out.
 - "block an hour on Friday at 2 pm for my poster" -> list_tasks(search="poster"), then
   update_task(task_id=..., planned_date=Friday, start_time="14:00", duration_min=60)
 - "move the seminar to 5 pm" -> list_events from today to the last date below, because no day was

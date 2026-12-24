@@ -17,7 +17,7 @@ export function SlippedBanner({ blocks, onDone, onPlan }: Props) {
       aria-label="Your plan slipped"
       className="flex flex-col gap-3 rounded-md border border-warning/30 bg-warning-container p-4"
     >
-      <h2 className="flex items-center gap-2 font-semibold text-warning">
+      <h2 className="flex items-center gap-2 font-semibold text-on-warning-container">
         <TriangleAlertIcon className="size-4" aria-hidden="true" />
         Your plan slipped
       </h2>

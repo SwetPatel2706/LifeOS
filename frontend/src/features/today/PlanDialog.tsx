@@ -51,7 +51,7 @@ export function PlanDialog({ plan, today, renewed, onClose, onApply }: Props) {
           <DialogDescription>{plan.reason}</DialogDescription>
         </DialogHeader>
         {renewed && (
-          <p role="status" className="rounded-md bg-warning-container p-3 text-warning">
+          <p role="status" className="rounded-md bg-warning-container p-3 text-on-warning-container">
             Your day changed in the meantime, so this is a new plan.
           </p>
         )}

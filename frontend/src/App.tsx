@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import { queryClient } from '@/lib/queryClient'
 import { ActivityPage } from './features/activity/ActivityPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { ListsPage } from './features/shell/ListsPage'
 import { Shell } from './features/shell/Shell'
 import { EmptyNote } from './features/tasks/EmptyNote'
@@ -19,14 +20,6 @@ import { TodayPage } from './features/today/TodayPage'
 const CalendarPage = lazy(() => import('./features/calendar/CalendarPage'))
 
 const AssistantPage = lazy(() => import('./features/assistant/AssistantPage'))
-
-function ComingSoon({ title, phase }: { title: string; phase: number }) {
-  return (
-    <Page title={title}>
-      <EmptyNote>{`Coming in phase ${phase}.`}</EmptyNote>
-    </Page>
-  )
-}
 
 export default function App() {
   return (
@@ -54,7 +47,7 @@ export default function App() {
                     <AssistantPage />
                   </Suspense>
                 } />
-              <Route path="settings" element={<ComingSoon title="Settings" phase={5} />} />
+              <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Page title="Not found"><EmptyNote>There is nothing here.</EmptyNote></Page>} />
             </Route>
           </Routes>

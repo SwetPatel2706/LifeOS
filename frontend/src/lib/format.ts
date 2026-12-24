@@ -20,6 +20,19 @@ export function formatMoment(date: string, time: string | null, today: string): 
   return time ? `${day} ${time.slice(0, 5)}` : day
 }
 
+/** A wall-clock moment such as 2026-12-24T10:00:00. */
+export function formatAt(moment: string, today: string): string {
+  const [day, time] = moment.split('T')
+  return formatMoment(day, time, today)
+}
+
+export function formatBefore(minutes: number): string {
+  if (minutes === 0) return 'At the start'
+  if (minutes % 1440 === 0) return minutes === 1440 ? '1 day before' : `${minutes / 1440} days before`
+  if (minutes % 60 === 0) return minutes === 60 ? '1 hour before' : `${minutes / 60} hours before`
+  return `${minutes} min before`
+}
+
 export const formatLongDay = (date: string) =>
   print(date, { weekday: 'long', day: 'numeric', month: 'long' })
 

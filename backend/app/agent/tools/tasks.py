@@ -13,8 +13,6 @@ from app.services import calendar, clock, lists, reminders, tasks
 
 SHOWN_SAME = 3
 SHOWN = 50
-# Until phase 5. Remove it when reminders are shown.
-REMINDER_NOTE = "The reminder is saved, but LifeOS cannot show reminders yet. Tell the user."
 ON_CALENDAR = ("planned_date", "start_time", "duration_min")
 
 
@@ -48,10 +46,13 @@ def written(session: Session, verb: str, task_id: int, change_set_id: int | None
     }
 
 
-def reminder_time(session: Session, when: date | datetime) -> datetime:
-    """A day without a time means the start of working hours."""
+def reminder_time(
+    session: Session, when: date | datetime, start: datetime | None = None
+) -> datetime:
+    """A day without a time means a bit before the start that day, or when working hours begin."""
     if not isinstance(when, datetime):
-        when = datetime.combine(when, calendar.work_hours(session).start)
+        same_day = start is not None and start.date() == when
+        when = reminders.before(session, start) if same_day else reminders.on_day(session, when)
     reminders.check_time(session, when)
     return when
 
@@ -110,13 +111,16 @@ def _refuse_duplicate(session: Session, args: CreateTask) -> None:
 
 def create_task(session: Session, args: CreateTask) -> dict[str, Any]:
     _refuse_duplicate(session, args)
-    remind_at = reminder_time(session, args.remind_at) if args.remind_at else None
+    remind_at = start = None
+    if args.planned_date and args.start_time:
+        start = datetime.combine(args.planned_date, args.start_time)
+    if args.remind_at:
+        remind_at = reminder_time(session, args.remind_at, start)
     values = args.given("remind_at", "is_new")
     task_id, change_set_id = tasks.create(session, values, ACTOR, remind_at=remind_at)
     result = written(session, "created", task_id, change_set_id)
     if remind_at:
         result["remind_at"] = remind_at.isoformat()
-        result["note"] = REMINDER_NOTE
     return result
 
 

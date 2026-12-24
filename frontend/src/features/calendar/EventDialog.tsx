@@ -2,11 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { useAsk } from '@/components/ask'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import type { CalendarEvent, Written } from '@/lib/api'
-import { addMinutes, minutesBetween } from '@/lib/format'
+import { addMinutes, formatBefore, minutesBetween } from '@/lib/format'
+import { useSettings } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
+import { ReminderField } from '../reminders/ReminderField'
 import { MomentInputs } from './MomentInputs'
 
 export type EventDraft = Omit<CalendarEvent, 'id'> & { id?: number }
@@ -36,6 +39,8 @@ function EventForm({ draft, onClose, onSaved }: Props & { draft: EventDraft }) {
   const [end, setEnd] = useState(draft.end_at.slice(0, 16))
   const [location, setLocation] = useState(draft.location)
   const [description, setDescription] = useState(draft.description)
+  const [remind, setRemind] = useState(false)
+  const settings = useSettings().data
   const [saving, setSaving] = useState(false)
   const { addEvent, editEvent, deleteEvent } = useActions()
   const ask = useAsk()
@@ -55,7 +60,7 @@ function EventForm({ draft, onClose, onSaved }: Props & { draft: EventDraft }) {
     if (!title.trim() || !complete || backwards || saving) return
     setSaving(true)
     const fields = { title: title.trim(), start_at: start, end_at: end, location, description }
-    const written = await (draft.id ? editEvent(draft.id, fields) : addEvent(fields))
+    const written = await (draft.id ? editEvent(draft.id, fields) : addEvent({ ...fields, remind }))
     setSaving(false)
     if (!written) return
     onClose()
@@ -101,6 +106,19 @@ function EventForm({ draft, onClose, onSaved }: Props & { draft: EventDraft }) {
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
+      {draft.id === undefined ? (
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 md:min-h-9">
+          <Checkbox checked={remind} onCheckedChange={(checked) => setRemind(checked === true)} />
+          Remind me
+          {settings && (
+            <span className="text-xs text-muted-foreground">
+              {formatBefore(settings.default_reminder_min)}
+            </span>
+          )}
+        </label>
+      ) : (
+        <ReminderField target={{ event_id: draft.id }} />
+      )}
       <div className="flex justify-end gap-2">
         {draft.id !== undefined && (
           <Button

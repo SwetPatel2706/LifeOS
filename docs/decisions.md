@@ -70,6 +70,18 @@
 | 2026-12-24 | `create_task` with a start time is refused when an unfinished task has a title containing the new one, unless `is_new` is set. | The small model added a second essay instead of scheduling the first. |
 | 2026-12-24 | `list_events` on days without events, or without timed tasks, also returns the next ones, up to 14 days ahead. | "My meeting" was looked for only today. |
 | 2026-12-24 | Phase 4 closed: the last full run passed 29 of 30 commands on `qwen3.5:9b`, with no approval violations. | `move-timed-task` failed, was fixed, and then passed twice; the six calendar commands were run again, not all 30. The prompt was tuned on these commands, so phase 6 needs new ones. |
+| 2026-12-24 | Done on a reminder completes its task. For an event it only closes the reminder. Completing a task in any other way closes its reminder too. | Owner approved the first part; the rest follows from it. |
+| 2026-12-24 | Reminders are never added by themselves, only from the bell or by asking the assistant. | Owner approved. |
+| 2026-12-24 | The default reminder is 15 minutes before the start, or at the start when that is too soon. With only a day it is when working hours start. With no usable time the bell asks for one. The assistant uses the same default. | Owner approved; one rule everywhere. |
+| 2026-12-24 | A reminder moves by the same amount as its task or event, also when a plan is applied. When a task gains or loses its time, only a change of day moves it. | Owner approved the first part; there is no amount between a time and no time. |
+| 2026-12-24 | Snooze for tomorrow means the start of working hours. Snooze is offered only for a reminder that is due. | Owner approved the first part; an upcoming one has its time changed from the task or event. |
+| 2026-12-24 | `shown_at` replaces the reminder state `shown`. It is not in the change log. A reminder pops up once, and again if it is moved or snoozed. | Popping up is not a change the user made, and must not get in the way of Undo. |
+| 2026-12-24 | The app asks for reminders every 15 seconds. The pop-up shows one and counts the rest; it stays until it is answered or hidden. | Simple, and on time enough for reminders set to the minute. |
+| 2026-12-24 | Changes to settings go through the change log and can be undone. The timezone has no setting on the screen. | Owner approved. |
+| 2026-12-24 | Settings is reached from the Lists tab on a phone, next to Activity. | The bottom bar has no room. |
+| 2026-12-24 | The first-run screen on Today shows until there is a task in any list. | Plan section 12, phase 5. |
+| 2026-12-24 | Browser tests check every page with axe-core against WCAG 2.2 AA. Text on the warning colour is darker (`#532200`, from the Stitch export) than in the plan. | The plan's pair had too little contrast. |
+| 2026-12-24 | On the calendar the title of a block is the button, not the whole block. A click anywhere on it still opens it. | A button may not hold the task's checkbox. |
 
 ## Open
 
@@ -79,6 +91,8 @@
 - Renaming and deleting chats is in the Stitch design but not in the plan. Not built.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
+
+Phase 5 added @axe-core/playwright 4.14.1, for tests only.
 
 Phase 3 added langchain-ollama 1.2.0 and ag-ui-protocol 1.0.0, and removed CopilotKit and ag-ui-langgraph.
 

@@ -44,7 +44,12 @@ def client(database):
         )
         connection.execute(text("DELETE FROM list WHERE NOT is_inbox"))
         connection.execute(text("UPDATE list SET deleted_at = NULL"))
-        connection.execute(text("UPDATE settings SET ask_every_change = false"))
+        connection.execute(
+            text(
+                "UPDATE settings SET ask_every_change = false, default_reminder_min = 15, "
+                "working_days = '[1,2,3,4,5,6,7]', work_start = '09:00', work_end = '21:00'"
+            )
+        )
     with TestClient(app) as test_client:
         yield test_client
 

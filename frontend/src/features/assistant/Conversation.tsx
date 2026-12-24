@@ -96,7 +96,7 @@ export function Conversation({ viewing = null }: { viewing?: Viewing | null }) {
               role="alert"
               className={
                 error.code === 'rate_limited'
-                  ? 'flex flex-col items-start gap-2 rounded-md bg-warning-container p-4 text-warning'
+                  ? 'flex flex-col items-start gap-2 rounded-md bg-warning-container p-4 text-on-warning-container'
                   : 'flex flex-col items-start gap-2 rounded-md bg-danger-container p-4 text-destructive'
               }
             >

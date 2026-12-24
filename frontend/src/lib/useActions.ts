@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { useAsk } from '@/components/ask'
-import { api, ApiError, type BlockKind, type EventFields, type Plan, type PlanRequest, type Task, type TaskFields, type Written } from './api'
+import { api, ApiError, type BlockKind, type EventFields, type Plan, type PlanRequest, type Reminder, type ReminderTarget, type Settings, type Snooze, type Task, type TaskFields, type Written } from './api'
 import { formatMoment, formatOverlap } from './format'
 
 /** Every write the screens can make: refresh, then offer Undo. */
@@ -60,26 +60,47 @@ export function useActions() {
       }
     }
 
-    async function toggleDone(task: Task) {
-      const status = task.status === 'done' ? 'todo' : 'done'
-      const message = status === 'done' ? 'Completed' : 'Reopened'
+    /** Runs a write that finishes a task, and asks what to do with unfinished subtasks. */
+    async function finish(
+      title: string,
+      write: (completeSubtasks?: boolean) => Promise<Written>,
+      message: string,
+    ) {
       try {
-        await done(await api.updateTask(task.id, { status }), message)
+        await done(await write(), message)
       } catch (error) {
         if (!(error instanceof ApiError) || error.code !== 'open_subtasks') return fail(error)
         const choice = await ask({
           title: 'Unfinished subtasks',
-          message: `"${task.title}" has ${error.details.count} unfinished. Complete them too?`,
+          message: `"${title}" has ${error.details.count} unfinished. Complete them too?`,
           choices: [
             { value: 'only', label: 'Only this task', variant: 'outline' },
             { value: 'all', label: 'Complete all' },
           ],
         })
         if (!choice) return
-        await run(
-          () => api.updateTask(task.id, { status, complete_subtasks: choice === 'all' }),
-          message,
-        )
+        await run(() => write(choice === 'all'), message)
+      }
+    }
+
+    function toggleDone(task: Task) {
+      const status = task.status === 'done' ? 'todo' : 'done'
+      return finish(
+        task.title,
+        (complete_subtasks) => api.updateTask(task.id, { status, complete_subtasks }),
+        status === 'done' ? 'Completed' : 'Reopened',
+      )
+    }
+
+    /** Without a time it is the default one. "choose" means there is none, so the user must say. */
+    async function setReminder(target: ReminderTarget, remindAt?: string) {
+      try {
+        await done(await api.setReminder(target, remindAt), 'Reminder set')
+        return 'set'
+      } catch (error) {
+        if (!remindAt && error instanceof ApiError && error.code === 'choose_time') return 'choose'
+        fail(error)
+        return 'failed'
       }
     }
 
@@ -142,11 +163,23 @@ export function useActions() {
       placeTask,
       editEvent,
       moveToNextSlot,
-      addEvent: (fields: EventFields) => run(() => api.createEvent(fields), 'Event added', false),
+      addEvent: (fields: EventFields & { remind?: boolean }) => run(() => api.createEvent(fields), 'Event added', false),
       deleteEvent: (id: number) => run(() => api.deleteEvent(id), 'Event deleted'),
       toggleDone,
       addTask: (fields: TaskFields) => run(() => api.createTask(fields), 'Task added'),
       editTask: (id: number, fields: TaskFields) => run(() => api.updateTask(id, fields), 'Saved'),
+      setReminder,
+      removeReminder: (id: number) => run(() => api.deleteReminder(id), 'Reminder removed'),
+      finishReminder: ({ id, title, task_id }: Reminder) =>
+        finish(
+          title,
+          (completeSubtasks) => api.finishReminder(id, completeSubtasks),
+          task_id ? 'Completed' : 'Reminder closed',
+        ),
+      snoozeReminder: (id: number, until: Snooze) =>
+        run(() => api.snoozeReminder(id, until), 'Snoozed'),
+      editSettings: (fields: Partial<Settings>) =>
+        run(() => api.updateSettings(fields), 'Settings saved'),
       deleteTask: (id: number) => run(() => api.deleteTask(id), 'Task deleted'),
       addList: (name: string) => run(() => api.createList(name), 'List created'),
       renameList: (id: number, name: string) =>

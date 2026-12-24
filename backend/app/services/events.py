@@ -4,8 +4,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.errors import DomainError, NotFound
-from app.models import Event
-from app.services import clock
+from app.models import Event, Reminder
+from app.services import attached, clock
 from app.services.changes import Writer, now
 
 
@@ -29,11 +29,21 @@ def _check_order(start: datetime, end: datetime) -> None:
         raise DomainError("An event must end after it starts.")
 
 
-def create(session: Session, values: dict[str, Any], actor: str = "user") -> tuple[int, int | None]:
+def create(
+    session: Session,
+    values: dict[str, Any],
+    actor: str = "user",
+    *,
+    remind_at: datetime | None = None,
+) -> tuple[int, int | None]:
+    """`remind_at` is a wall-clock time. The reminder is part of the same change."""
     event = Event(**_stored(session, values))
     _check_order(event.start_at, event.end_at)
     writer = Writer(session, actor)
     writer.create(event)
+    if remind_at is not None:
+        moment = clock.to_utc(session, remind_at)
+        writer.create(Reminder(event_id=event.id, title=event.title, remind_at=moment))
     return event.id, writer.commit(f'Added event "{event.title}"')
 
 
@@ -44,6 +54,8 @@ def update(
     values = _stored(session, values)
     _check_order(values.get("start_at", event.start_at), values.get("end_at", event.end_at))
     writer = Writer(session, actor)
+    if "start_at" in values:
+        attached.move_with_event(writer, event, values["start_at"])
     writer.update(event, **values)
     return writer.commit(f'Edited event "{event.title}"')
 

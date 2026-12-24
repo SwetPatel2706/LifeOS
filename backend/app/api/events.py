@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from app.api.present import event_out, written
 from app.db import SessionDep
 from app.schemas import EventIn, EventOut, EventPatch, Written
-from app.services import events
+from app.services import events, reminders
 
 router = APIRouter(prefix="/api/events")
 
@@ -15,7 +15,12 @@ def show(event_id: int, session: SessionDep) -> EventOut:
 
 @router.post("", status_code=201)
 def create(body: EventIn, session: SessionDep) -> Written:
-    event_id, change_set_id = events.create(session, body.model_dump())
+    remind_at = None
+    if body.remind:
+        remind_at = reminders.before(session, body.start_at)
+        reminders.check_time(session, remind_at)
+    values = body.model_dump(exclude={"remind"})
+    event_id, change_set_id = events.create(session, values, remind_at=remind_at)
     return written(session, "event", event_id, change_set_id)
 
 

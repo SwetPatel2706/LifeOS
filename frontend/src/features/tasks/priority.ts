@@ -10,6 +10,6 @@ export const priorityLabel: Record<Priority, string> = {
 export const priorityStyle: Record<Priority, string> = {
   none: '',
   low: 'bg-muted text-muted-foreground',
-  medium: 'bg-warning-container text-warning',
+  medium: 'bg-warning-container text-on-warning-container',
   high: 'bg-danger-container text-destructive',
 }

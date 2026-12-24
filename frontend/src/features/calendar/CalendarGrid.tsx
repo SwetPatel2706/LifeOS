@@ -97,7 +97,8 @@ export function CalendarGrid(props: Props) {
       slotHeaderFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
       dayHeaderContent={(info) => formatWeekday(info.date.toISOString().slice(0, 10))}
       events={events}
-      eventInteractive
+      // The title is the button. A block that is one itself could not hold a checkbox.
+      eventInteractive={false}
       eventClass={({ event }) => blockClass(event.extendedProps.block as Block | undefined)}
       eventInnerClass="overflow-clip"
       eventContent={({ event }) => (
@@ -167,16 +168,21 @@ function BlockContent({
     >
       <div className="flex gap-1 p-1">
         {task && (
-          <Checkbox
-            checked={block.done}
-            onCheckedChange={() => onToggle(task)}
-            aria-label={block.done ? `Reopen ${title}` : `Complete ${title}`}
-            // Too narrow for both: the title stays, and the task can be completed from its panel.
-            className="hidden shrink-0 @min-[5rem]:flex"
-          />
+          // Too narrow for both: the title stays, and the task can be completed from its panel.
+          <span className="hidden size-6 shrink-0 justify-center @min-[5rem]:flex">
+            <Checkbox
+              checked={block.done}
+              onCheckedChange={() => onToggle(task)}
+              aria-label={block.done ? `Reopen ${title}` : `Complete ${title}`}
+            />
+          </span>
         )}
-        <div className="min-w-0 flex-1">
-          <p className={cn('font-medium wrap-anywhere', block?.done && 'line-through')}>
+        {/* Its click reaches the calendar, which opens the block. */}
+        <button
+          type="button"
+          className="min-h-6 min-w-0 flex-1 self-start rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className={cn('block font-medium wrap-anywhere', block?.done && 'line-through')}>
             {block?.overlaps && (
               <>
                 <TriangleAlertIcon className="mr-1 inline size-3 text-warning" aria-hidden="true" />
@@ -184,12 +190,12 @@ function BlockContent({
               </>
             )}
             {title}
-          </p>
-          <p className="text-muted-foreground">{time}</p>
+          </span>
+          <span className="block text-muted-foreground">{time}</span>
           {block?.event?.location && (
-            <p className="break-words text-muted-foreground">{block.event.location}</p>
+            <span className="block break-words text-muted-foreground">{block.event.location}</span>
           )}
-        </div>
+        </button>
       </div>
     </div>
   )

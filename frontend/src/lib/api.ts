@@ -64,7 +64,7 @@ export type Activity = {
   created_at: string
   undone_at: string | null
   items: {
-    entity_type: 'list' | 'task' | 'event' | 'reminder'
+    entity_type: 'list' | 'task' | 'event' | 'reminder' | 'settings'
     entity_id: number
     label: string
     fields: { field: string; before: string | number | null; after: string | number | null }[]
@@ -92,6 +92,33 @@ export type CalendarEvent = {
 
 export type EventFields = Partial<Omit<CalendarEvent, 'id'>>
 export type Calendar = { events: CalendarEvent[]; tasks: Task[] }
+export type Reminder = {
+  id: number
+  /** Either a task or an event. */
+  task_id: number | null
+  event_id: number | null
+  title: string
+  list_name: string | null
+  starts_at: string | null
+  remind_at: string
+  snoozed: boolean
+  due: boolean
+  /** Due, and it has not popped up yet. */
+  new: boolean
+}
+
+export type ReminderTarget = { task_id: number } | { event_id: number }
+export type Snooze = '10min' | '1hour' | 'tomorrow'
+
+export type Settings = {
+  /** Monday is 1. */
+  working_days: number[]
+  work_start: string
+  work_end: string
+  default_reminder_min: number
+  ask_every_change: boolean
+}
+
 export type BlockKind = 'event' | 'task'
 export type Slot = { start: string; end: string }
 export type Conflict = { title: string; minutes: number }
@@ -151,7 +178,13 @@ export class ApiError extends Error {
   details: Record<string, unknown>
 
   constructor(status: number, body: Record<string, unknown>) {
-    super(typeof body.message === 'string' ? body.message : `Request failed (${status})`)
+    super(
+      typeof body.message === 'string'
+        ? body.message
+        : status >= 500 || status === 0
+          ? 'LifeOS cannot reach its server. Check that it is running, then try again.'
+          : `Request failed (${status})`,
+    )
     this.status = status
     this.code = typeof body.code === 'string' ? body.code : 'error'
     this.details = body
@@ -163,6 +196,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new ApiError(0, {})
   })
   if (!response.ok) {
     throw new ApiError(response.status, await response.json().catch(() => ({})))
@@ -195,7 +230,21 @@ export const api = {
   applyPlan: (id: number, tomorrow: number[]) =>
     request<Written>('POST', `/plans/${id}/apply`, { tomorrow }),
 
-  createEvent: (fields: EventFields) => request<Written>('POST', '/events', fields),
+  reminders: () => request<Reminder[]>('GET', '/reminders'),
+  setReminder: (target: ReminderTarget, remind_at?: string) =>
+    request<Written>('POST', '/reminders', { ...target, remind_at }),
+  finishReminder: (id: number, complete_subtasks?: boolean) =>
+    request<Written>('POST', `/reminders/${id}/done`, { complete_subtasks }),
+  snoozeReminder: (id: number, until: Snooze) =>
+    request<Written>('POST', `/reminders/${id}/snooze`, { until }),
+  remindersShown: (ids: number[]) => request<void>('POST', '/reminders/shown', { ids }),
+  deleteReminder: (id: number) => request<Written>('DELETE', `/reminders/${id}`),
+
+  settings: () => request<Settings>('GET', '/settings'),
+  updateSettings: (fields: Partial<Settings>) => request<Written>('PATCH', '/settings', fields),
+
+  event: (id: number) => request<CalendarEvent>('GET', `/events/${id}`),
+  createEvent: (fields: EventFields & { remind?: boolean }) => request<Written>('POST', '/events', fields),
   updateEvent: (id: number, fields: EventFields) =>
     request<Written>('PATCH', `/events/${id}`, fields),
   deleteEvent: (id: number) => request<Written>('DELETE', `/events/${id}`),

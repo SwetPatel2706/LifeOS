@@ -1,5 +1,5 @@
 import { PlusIcon, Trash2Icon, XIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAsk } from '@/components/ask'
 import { QueryState } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ApiError, type Priority, type TaskDetail, type TaskFields } from '@/lib/api'
 import { useLists, useTask } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
+import { ReminderField } from '../reminders/ReminderField'
 import { AddRow } from './AddRow'
 import { DraftInput } from './DraftInput'
 import { priorityLabel } from './priority'
@@ -18,6 +19,14 @@ import { useOpenTask } from './useOpenTask'
 export function TaskDetailPanel({ id }: { id: number }) {
   const query = useTask(id)
   const { open } = useOpenTask()
+  const panel = useRef<HTMLElement>(null)
+
+  // The keyboard follows into the panel, and goes back to where it was.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    panel.current?.focus({ preventScroll: true })
+    return () => before?.focus({ preventScroll: true })
+  }, [])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -33,8 +42,10 @@ export function TaskDetailPanel({ id }: { id: number }) {
 
   return (
     <aside
+      ref={panel}
+      tabIndex={-1}
       aria-label="Task details"
-      className="fixed inset-0 z-40 flex flex-col gap-4 overflow-y-auto bg-card p-4 md:left-auto md:w-100 md:border-l md:shadow-xl wide:static wide:shrink-0 wide:shadow-none"
+      className="fixed inset-0 z-40 flex flex-col gap-4 overflow-y-auto bg-card p-4 md:left-auto md:w-100 md:border-l md:shadow-xl wide:static wide:shrink-0 wide:shadow-none outline-none"
     >
       <div className="flex justify-end">
         <Button variant="ghost" size="icon" onClick={() => open(null)} aria-label="Close task">
@@ -151,6 +162,12 @@ function Details({ task }: { task: TaskDetail }) {
           onSave={(value) => save({ start_time: value || null })}
         />
       </Row>
+
+      {task.status === 'todo' && (
+        <Row label="Reminder">
+          <ReminderField target={{ task_id: task.id }} />
+        </Row>
+      )}
 
       {(more || task.priority !== 'none') && (
         <Row label="Priority">

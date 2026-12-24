@@ -26,6 +26,15 @@ export const useCalendar = (start: string, end: string) =>
     placeholderData: keepPreviousData,
   })
 
+/** Looked at often, because this is what makes a reminder pop up on time. */
+export const useReminders = () =>
+  useQuery({ queryKey: ['reminders'], queryFn: api.reminders, refetchInterval: 15_000 })
+
+export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: api.settings })
+
+export const useEvent = (id: number | null) =>
+  useQuery({ queryKey: ['event', id], queryFn: () => api.event(id!), enabled: id !== null, retry: false })
+
 export const useActivity = (actor?: 'user' | 'ai') =>
   useQuery({ queryKey: ['activity', actor ?? 'all'], queryFn: () => api.activity(actor) })
 

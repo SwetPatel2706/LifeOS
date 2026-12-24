@@ -1,10 +1,11 @@
-import { PlusIcon, SparklesIcon } from 'lucide-react'
+import { PlusIcon, SparklesIcon, SunIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { QueryState } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
 import type { Meta, Plan, PlanRequest } from '@/lib/api'
 import { addDays, formatLongDay } from '@/lib/format'
-import { useCalendar, useMeta, useTasks } from '@/lib/queries'
+import { useCalendar, useLists, useMeta, useTasks } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
 import { useNow } from '@/lib/useNow'
 import { inOrder, toBlocks } from '../calendar/blocks'
@@ -21,6 +22,27 @@ import { Timeline } from './Timeline'
 
 export function TodayPage() {
   return <QueryState query={useMeta()}>{(meta) => <Today meta={meta} />}</QueryState>
+}
+
+function FirstRun({ onAdd }: { onAdd: () => void }) {
+  return (
+    <section
+      aria-label="Getting started"
+      className="flex flex-col items-center gap-4 rounded-md border bg-card px-6 py-12 text-center"
+    >
+      <SunIcon className="size-6 text-primary" aria-hidden="true" />
+      <p className="max-w-sm text-muted-foreground">
+        Nothing here yet. Add your first task, and it appears in today's plan.
+      </p>
+      <Button onClick={onAdd}>
+        <PlusIcon data-icon="inline-start" />
+        Add your first task
+      </Button>
+      <Button variant="link" asChild>
+        <Link to="/settings">Set your working hours</Link>
+      </Button>
+    </section>
+  )
 }
 
 const counted = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -42,6 +64,8 @@ function Today({ meta: { today, timezone, counts } }: { meta: Meta }) {
   const late = slipped(blocks, now)
   const anytime = planned.data?.filter((task) => task.start_time === null) ?? []
   const loaded = calendar.data && planned.data
+  const lists = useLists().data
+  const firstRun = lists?.every((list) => list.total_count === 0)
   const summary = loaded && [
     counted(calendar.data.events.length, 'event'),
     counted(planned.data.length, 'task'),
@@ -136,7 +160,11 @@ function Today({ meta: { today, timezone, counts } }: { meta: Meta }) {
             }
           </QueryState>
           {loaded && !blocks.length && !anytime.length && (
-            <EmptyNote>Nothing planned for today.</EmptyNote>
+            firstRun ? (
+              <FirstRun onAdd={() => setAdding(true)} />
+            ) : (
+              <EmptyNote>Nothing planned for today.</EmptyNote>
+            )
           )}
         </div>
       </div>

@@ -14,7 +14,7 @@ from app.errors import Conflict, DomainError, NotFound
 from app.models import Plan, Task
 from app.scheduler import DEFAULT_MINUTES, PlanTask, Slot, find_free_slots, plan
 from app.schemas import Placement, PlanBlock, PlanLeft, PlanMove, PlanOut, SlotOut
-from app.services import calendar, clock, tasks
+from app.services import attached, calendar, clock, tasks
 from app.services.changes import Writer
 
 Busy = list[calendar.Block]
@@ -93,11 +93,14 @@ def apply(
         raise DomainError("Only a task that does not fit can be moved to tomorrow.")
     check(session, found)
     writer = Writer(session, actor)
-    for move in found.moves:
-        writer.update(session.get_one(Task, move.task_id), **move.after.model_dump())
+    placed = [(move.task_id, move.after) for move in found.moves]
     for item in found.left:
         after = item.tomorrow if item.task_id in tomorrow else item.after
-        writer.update(session.get_one(Task, item.task_id), **after.model_dump())
+        placed.append((item.task_id, after))
+    for task_id, after in placed:
+        task, values = session.get_one(Task, task_id), after.model_dump()
+        attached.move_with_task(writer, task, values)
+        writer.update(task, **values)
     return writer.commit(found.summary)
 
 

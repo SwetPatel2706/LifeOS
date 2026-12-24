@@ -15,7 +15,7 @@ import {
   minutesBetween,
   startOfWeek,
 } from '@/lib/format'
-import { useCalendar, useMeta } from '@/lib/queries'
+import { useCalendar, useEvent, useMeta } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useAssistantPanel } from '../assistant/panel'
@@ -46,6 +46,8 @@ function CalendarView({ meta }: { meta: Meta }) {
   const { openId, open } = useOpenTask()
   const assistantOpen = useAssistantPanel().open
   const [draft, setDraft] = useState<EventDraft | null>(null)
+  // A link can open an event, such as the one a reminder is about.
+  const linked = useEvent(Number(params.get('event')) || null).data
   const [scheduling, setScheduling] = useState<Task | null>(null)
   const [listOpen, setListOpen] = useState(false)
   const [clash, setClash] = useState<Clash | null>(null)
@@ -219,8 +221,18 @@ function CalendarView({ meta }: { meta: Meta }) {
       </Sheet>
 
       <EventDialog
-        draft={draft}
-        onClose={() => setDraft(null)}
+        draft={draft ?? linked ?? null}
+        onClose={() => {
+          setDraft(null)
+          setParams(
+            (current) => {
+              const next = new URLSearchParams(current)
+              next.delete('event')
+              return next
+            },
+            { replace: true },
+          )
+        }}
         onSaved={(written) => checkOverlap('event', written)}
       />
       <ScheduleDialog

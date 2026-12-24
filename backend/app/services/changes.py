@@ -5,14 +5,15 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Change, ChangeSet, Event, Reminder, Task, TaskList
+from app.models import Change, ChangeSet, Event, Reminder, Task, TaskList, UserSettings
 
-Entity = Task | TaskList | Event | Reminder
+Entity = Task | TaskList | Event | Reminder | UserSettings
 ENTITIES: dict[str, type[Entity]] = {
     "task": Task,
     "list": TaskList,
     "event": Event,
     "reminder": Reminder,
+    "settings": UserSettings,
 }
 
 
@@ -21,10 +22,10 @@ def now() -> datetime:
 
 
 def snapshot(entity: Entity) -> dict[str, Any]:
-    """The row as JSON-safe values, without the columns the database fills in."""
+    """The row as JSON-safe values, without the columns that are not a user's change."""
     values = {}
     for column in entity.__table__.columns:
-        if column.name in ("id", "created_at"):
+        if column.name in ("id", "created_at", "shown_at"):
             continue
         value = getattr(entity, column.name)
         if isinstance(value, datetime):

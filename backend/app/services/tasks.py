@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import Conflict, DomainError, NotFound
 from app.models import Reminder, Task
-from app.services import clock, lists
+from app.services import attached, clock, lists
 from app.services.changes import Writer, now
 
 VIEWS = ("today", "upcoming", "overdue", "completed", "all", "attention", "unscheduled")
@@ -194,7 +194,11 @@ def update(
             if complete_subtasks:
                 for child in open_children:
                     writer.update(child, status="done", completed_at=values["completed_at"])
+                attached.close(writer, [child.id for child in open_children])
+        if status == "done":
+            attached.close(writer, [task.id])
 
+    attached.move_with_task(writer, task, values)
     summary = _describe(task, values)
     writer.update(task, **values)
     return writer.commit(summary)

@@ -25,6 +25,7 @@
   --danger-container: #ffedea;
   --warning: #b45309;
   --warning-container: #ffede5;
+  --on-warning-container: #532200;
   --ai: #6d5bd0;
   --ai-container: #f4eeff;
   --border: #e7e4dd;
@@ -59,6 +60,7 @@
   --color-danger-container: var(--danger-container);
   --color-warning: var(--warning);
   --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
   --color-ai: var(--ai);
   --color-ai-container: var(--ai-container);
   --color-border: var(--border);

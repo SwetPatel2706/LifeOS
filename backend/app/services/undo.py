@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import Conflict, NotFound
-from app.models import ChangeSet, Event, Reminder, Task, TaskList
+from app.models import ChangeSet, Event, Reminder, Task, TaskList, UserSettings
 from app.services import lists
 from app.services.changes import ENTITIES, Entity, now, restore, snapshot
 
@@ -13,6 +13,8 @@ BOOKKEEPING = {"completed_at", "deleted_at"}
 
 
 def _label(entity: Entity) -> str:
+    if isinstance(entity, UserSettings):
+        return "Settings"
     return entity.name if isinstance(entity, TaskList) else entity.title
 
 
@@ -28,8 +30,9 @@ def _newer_changes(session: Session, change_set: ChangeSet) -> list[str]:
         else:
             touched = {k for k, v in change.after.items() if change.before.get(k) != v}
             differs = any(current[k] != change.after[k] for k in touched - BOOKKEEPING)
-            # Deleted or restored by a later action.
-            differs = differs or (entity.deleted_at is None) != (change.after["deleted_at"] is None)
+            # Deleted or restored by a later action. Settings are never deleted.
+            gone = current.get("deleted_at") is not None
+            differs = differs or gone != (change.after.get("deleted_at") is not None)
         if differs:
             changed.append(_label(entity))
     return changed
@@ -76,7 +79,7 @@ def _repair(session: Session, touched: list[Entity]) -> None:
     """Keep the rules true when undo overrides newer changes."""
     inbox_id = lists.inbox(session).id
     for entity in touched:
-        if isinstance(entity, Event | Reminder):
+        if isinstance(entity, Event | Reminder | UserSettings):
             continue
         if isinstance(entity, TaskList):
             if entity.deleted_at is not None:

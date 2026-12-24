@@ -11,7 +11,9 @@ from app.services.changes import ENTITIES
 
 SHOWN = ("title", "name", "list_id", "status", "priority", "due_date", "due_time",
          "planned_date", "start_time", "duration_min", "start_at", "end_at", "location",
-         "description", "remind_at")  # fmt: skip
+         "description", "remind_at", "working_days", "work_start", "work_end",
+         "default_reminder_min", "ask_every_change")  # fmt: skip
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def recent(session: Session, actor: str | None = None, limit: int = 100) -> list[dict]:
@@ -26,6 +28,10 @@ def recent(session: Session, actor: str | None = None, limit: int = 100) -> list
             return list_names.get(value)
         if field in ("start_at", "end_at", "remind_at"):
             return clock.to_local(session, datetime.fromisoformat(value)).isoformat()
+        if field == "working_days":
+            return ", ".join(WEEKDAYS[day - 1] for day in value)
+        if field == "ask_every_change":
+            return "on" if value else "off"
         return value
 
     result = []
@@ -48,7 +54,7 @@ def recent(session: Session, actor: str | None = None, limit: int = 100) -> list
                 {
                     "entity_type": change.entity_type,
                     "entity_id": change.entity_id,
-                    "label": getattr(entity, "title", None) or getattr(entity, "name", ""),
+                    "label": getattr(entity, "title", None) or getattr(entity, "name", "Settings"),
                     "fields": fields,
                 }
             )

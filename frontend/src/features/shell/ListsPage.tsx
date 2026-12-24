@@ -7,6 +7,7 @@ import {
   LayoutListIcon,
   ListIcon,
   PlusIcon,
+  SettingsIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -70,6 +71,12 @@ export function ListsPage() {
         <Link to="/activity">
           <HistoryIcon data-icon="inline-start" />
           Activity
+        </Link>
+      </Button>
+      <Button variant="ghost" asChild>
+        <Link to="/settings">
+          <SettingsIcon data-icon="inline-start" />
+          Settings
         </Link>
       </Button>
       <ListNameDialog open={adding} onOpenChange={setAdding} title="New list" onSave={addList} />

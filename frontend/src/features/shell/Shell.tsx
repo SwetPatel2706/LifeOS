@@ -15,8 +15,9 @@ import {
   SunIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useLists, useMeta } from '@/lib/queries'
@@ -24,11 +25,27 @@ import { useActions } from '@/lib/useActions'
 import { cn } from '@/lib/utils'
 import { AssistantPanelProvider } from '../assistant/AssistantPanelProvider'
 import { useAssistantPanel } from '../assistant/panel'
+import { ReminderBell } from '../reminders/ReminderBell'
+import { ReminderPopup } from '../reminders/ReminderPopup'
 import { ListNameDialog } from '../tasks/ListNameDialog'
 import { TaskDetailPanel } from '../tasks/TaskDetailPanel'
 import { useOpenTask } from '../tasks/useOpenTask'
 
 const AssistantPanel = lazy(() => import('../assistant/AssistantPanel'))
+
+const titles: Record<string, string> = {
+  '/': 'Today',
+  '/calendar': 'Calendar',
+  '/assistant': 'Assistant',
+  '/upcoming': 'Upcoming',
+  '/overdue': 'Overdue',
+  '/completed': 'Completed',
+  '/all': 'All Tasks',
+  '/lists': 'Lists',
+  '/search': 'Search',
+  '/activity': 'Activity',
+  '/settings': 'Settings',
+}
 
 export function Shell() {
   return (
@@ -41,14 +58,38 @@ export function Shell() {
 function Layout() {
   const { openId } = useOpenTask()
   const assistant = useAssistantPanel()
+  const { pathname } = useLocation()
+  const list = useLists().data?.find((each) => pathname === `/lists/${each.id}`)
+  const title = list?.name ?? titles[pathname]
+  useEffect(() => {
+    document.title = title ? `${title} · LifeOS` : 'LifeOS'
+  }, [title])
+
   return (
     <div className="flex h-dvh overflow-hidden">
+      <a
+        href="#content"
+        className="sr-only font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3"
+        onClick={(event) => {
+          // The address stays as it is.
+          event.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+      >
+        Skip to content
+      </a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
-            <Outlet />
+          <main
+            id="content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 overflow-y-auto p-4 outline-none md:p-6"
+          >
+            <ErrorBoundary key={pathname}>
+              <Outlet />
+            </ErrorBoundary>
           </main>
           {/* One right panel at a time: closing the task goes back to the assistant. */}
           {openId !== null ? (
@@ -63,6 +104,7 @@ function Layout() {
         </div>
         <BottomNav />
       </div>
+      <ReminderPopup besidePanel={openId !== null || assistant.open} />
     </div>
   )
 }
@@ -179,7 +221,9 @@ function TopBar() {
           className="bg-card pl-9"
         />
       </form>
-      {pathname !== '/assistant' && (
+      <div className="flex items-center gap-2">
+        <ReminderBell />
+        {pathname !== '/assistant' && (
         <Button
           variant="outline"
           aria-expanded={assistant.open}
@@ -191,7 +235,8 @@ function TopBar() {
           <SparklesIcon data-icon="inline-start" className="text-ai" />
           <span className="max-md:sr-only">Assistant</span>
         </Button>
-      )}
+        )}
+      </div>
     </header>
   )
 }

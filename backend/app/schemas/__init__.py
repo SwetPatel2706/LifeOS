@@ -71,6 +71,7 @@ class EventIn(Input):
     location: Location = ""
     start_at: NaiveDatetime
     end_at: NaiveDatetime
+    remind: bool = False  # at the default time before it starts
 
 
 class EventPatch(Input):
@@ -161,7 +162,7 @@ class FieldChange(BaseModel):
 
 
 class ActivityItem(BaseModel):
-    entity_type: Literal["list", "task", "event", "reminder"]
+    entity_type: Literal["list", "task", "event", "reminder", "settings"]
     entity_id: int
     label: str
     fields: list[FieldChange]
@@ -187,6 +188,66 @@ class Meta(BaseModel):
     working_days: list[int]
     work_start: time
     work_end: time
+
+
+class ReminderIn(Input):
+    """For one task or one event. Without a time it is set for the default time."""
+
+    task_id: int | None = None
+    event_id: int | None = None
+    remind_at: NaiveDatetime | None = None
+
+
+class SnoozeIn(Input):
+    until: Literal["10min", "1hour", "tomorrow"]
+
+
+class FinishIn(Input):
+    complete_subtasks: bool | None = None
+
+
+class ShownIn(Input):
+    ids: list[int]
+
+
+class ReminderOut(BaseModel):
+    id: int
+    task_id: int | None
+    event_id: int | None
+    title: str
+    list_name: str | None
+    starts_at: NaiveDatetime | None  # of an event
+    remind_at: NaiveDatetime
+    snoozed: bool
+    due: bool
+    new: bool  # due, and it has not popped up yet
+
+
+class SettingsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    working_days: list[int]
+    work_start: time
+    work_end: time
+    default_reminder_min: int
+    ask_every_change: bool
+
+
+class SettingsPatch(Input):
+    working_days: Annotated[list[Annotated[int, Field(ge=1, le=7)]], Field(min_length=1)] | None = (
+        None
+    )
+    work_start: time | None = None
+    work_end: time | None = None
+    default_reminder_min: Annotated[int, Field(ge=0, le=1440)] | None = None
+    ask_every_change: bool | None = None
+
+    @field_validator("*")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("cannot be empty")
+        return sorted(set(value)) if isinstance(value, list) else value
 
 
 class ConversationOut(BaseModel):
