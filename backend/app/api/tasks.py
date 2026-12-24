@@ -7,7 +7,7 @@ from app.db import SessionDep
 from app.schemas import TaskDetail, TaskIn, TaskOut, TaskPatch, Written
 from app.services import tasks
 
-View = Literal["today", "upcoming", "overdue", "completed", "all", "missed", "unscheduled"]
+View = Literal["today", "upcoming", "overdue", "completed", "all", "attention", "unscheduled"]
 
 router = APIRouter(prefix="/api/tasks")
 

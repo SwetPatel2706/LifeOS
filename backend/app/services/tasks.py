@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy import func, or_, select
@@ -9,7 +9,9 @@ from app.models import Reminder, Task
 from app.services import clock, lists
 from app.services.changes import Writer, now
 
-VIEWS = ("today", "upcoming", "overdue", "completed", "all", "missed", "unscheduled")
+VIEWS = ("today", "upcoming", "overdue", "completed", "all", "attention", "unscheduled")
+# An unplanned task needs attention this many days before it is due.
+ATTENTION_DAYS = 2
 
 
 def get(session: Session, task_id: int) -> Task:
@@ -45,9 +47,18 @@ def _view_filter(view: str, at: datetime):
     match view:
         case "today":
             return todo & (Task.planned_date == at.date())
-        case "missed":
-            # Overdue covers those with a due date.
-            return todo & (Task.planned_date < at.date()) & Task.due_date.is_(None)
+        case "attention":
+            # Pending but not in today's plan: overdue, missed, or due soon without a day.
+            soon = at.date() + timedelta(days=ATTENTION_DAYS)
+            return (
+                todo
+                & Task.planned_date.is_distinct_from(at.date())
+                & or_(
+                    _overdue_filter(at),
+                    Task.planned_date < at.date(),
+                    Task.planned_date.is_(None) & (Task.due_date <= soon),
+                )
+            )
         case "unscheduled":
             return todo & Task.start_time.is_(None) & Task.parent_id.is_(None)
         case "upcoming":

@@ -104,7 +104,7 @@ export type View =
   | 'overdue'
   | 'completed'
   | 'all'
-  | 'missed'
+  | 'attention'
   | 'unscheduled'
 export type TaskQuery = { view?: View; list_id?: number; q?: string }
 

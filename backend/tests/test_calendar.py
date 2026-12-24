@@ -145,7 +145,7 @@ def test_next_slot_needs_a_time(client):
     assert client.get("/api/calendar/next-slot", params=params).status_code == 422
 
 
-def test_missed_and_unscheduled_views(client):
+def test_unscheduled_view(client):
     now = today(client)
     yesterday = str(now - timedelta(days=1))
     parent = add(client, "missed", planned_date=yesterday)["id"]
@@ -153,7 +153,6 @@ def test_missed_and_unscheduled_views(client):
     add(client, "overdue", planned_date=yesterday, due_date=yesterday)
     add(client, "someday")
     add(client, "step", parent_id=parent)
-    assert titles(client, view="missed") == ["missed", "missed at a time"]
     assert titles(client, view="unscheduled") == ["overdue", "missed", "someday"]
 
 

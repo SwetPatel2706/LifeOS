@@ -53,3 +53,7 @@ export function toBlocks({ events, tasks }: Calendar): Block[] {
   }
   return blocks
 }
+
+/** In the order of the day. */
+export const inOrder = (blocks: Block[]) =>
+  blocks.toSorted((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end))

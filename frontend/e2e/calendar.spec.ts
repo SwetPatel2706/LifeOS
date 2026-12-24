@@ -187,7 +187,7 @@ test('a missed task shows on Today', async ({ page, request }) => {
   const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
   await post(request, 'tasks', { title, planned_date: yesterday })
   await page.goto('/')
-  await expect(page.getByRole('list', { name: 'Overdue and missed' })).toContainText(title)
+  await expect(page.getByRole('list', { name: 'Needs attention' })).toContainText(title)
 })
 
 test('the calendar fits and has large enough targets', async ({ page }) => {

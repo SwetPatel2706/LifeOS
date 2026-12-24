@@ -12,7 +12,8 @@ import { EmptyNote } from './features/tasks/EmptyNote'
 import { ListPage } from './features/tasks/ListPage'
 import { Page } from './features/tasks/Page'
 import { SearchPage } from './features/tasks/SearchPage'
-import { SmartViewPage, TodayPage } from './features/tasks/SmartViewPage'
+import { SmartViewPage } from './features/tasks/SmartViewPage'
+import { TodayPage } from './features/today/TodayPage'
 
 // The calendar and chat libraries are large, so each loads only when it is opened.
 const CalendarPage = lazy(() => import('./features/calendar/CalendarPage'))

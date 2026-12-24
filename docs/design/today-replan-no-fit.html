@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today (Replan — Task Doesn&#39;t Fit) — LifeOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26b8aeb18a91b432===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F3F0',
+        'on-primary-container': '#003733',
+        'ai': '#6D5BD0',
+        'on-ai': '#FFFFFF',
+        'ai-container': '#F4EEFF',
+        'on-ai-container': '#2F1090',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'danger': '#B42318',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#690001',
+        'light-background': '#FAF9F6',
+        'light-surface': '#FAF9F6',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-muted': '#F3F1EB',
+        'light-on-surface': '#1C1B1A',
+        'light-on-surface-variant': '#6B6760',
+        'light-outline': '#E7E4DD',
+        'light-outline-strong': '#D5D0C5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    [hidden] { display: none !important; }
+    .editorial-shadow {
+      box-shadow: 0 1px 3px rgba(28, 27, 26, 0.04), 0 1px 2px rgba(28, 27, 26, 0.02);
+    }
+    .dialog-shadow {
+      box-shadow: 0 20px 48px rgba(28, 27, 26, 0.14), 0 4px 12px rgba(28, 27, 26, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex bg-light-background">
+
+    <!-- Left Sidebar (240px = w-60) -->
+    <aside class="w-60 shrink-0 min-h-screen bg-light-surface border-r border-light-outline flex flex-col justify-between px-md py-lg">
+      <div class="flex flex-col gap-lg">
+        <!-- Wordmark -->
+        <div class="px-sm flex items-center justify-between">
+          <a href="#today" class="inline-flex items-baseline gap-xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-headline text-headline-lg text-light-on-surface tracking-tight" data-design-text-token="headline-lg">LifeOS</span>
+          </a>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-xs">
+          <a href="#today" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="label-lg">Today</span>
+          </a>
+          <a href="#calendar" class="flex items-center gap-sm px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-lg">Calendar</span>
+          </a>
+          <a href="#assistant" class="flex items-center gap-sm px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-ai" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Assistant</span>
+          </a>
+        </nav>
+
+        <!-- Smart Views -->
+        <nav aria-label="Smart views" class="flex flex-col gap-xs pt-sm border-t border-light-outline">
+          <a href="#upcoming" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">date_range</span>
+              <span data-design-text-token="label-lg">Upcoming</span>
+            </span>
+          </a>
+          <a href="#overdue" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">error_outline</span>
+              <span data-design-text-token="label-lg">Overdue</span>
+            </span>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">1</span>
+            </span>
+          </a>
+          <a href="#completed" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Completed</span>
+            </span>
+          </a>
+          <a href="#all-tasks" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">All Tasks</span>
+            </span>
+          </a>
+        </nav>
+
+        <!-- Lists -->
+        <div class="flex flex-col gap-xs pt-sm border-t border-light-outline">
+          <div class="px-sm pb-xs">
+            <h2 class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-design-text-token="label-sm">LISTS</h2>
+          </div>
+          <nav aria-label="Lists" class="flex flex-col gap-xs">
+            <a href="#list-inbox" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true" data-original-icon="tray">circle</span>
+                <span data-design-text-token="body-sm">Inbox</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">2</span>
+            </a>
+            <a href="#list-college" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">school</span>
+                <span data-design-text-token="body-sm">College</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">4</span>
+            </a>
+            <a href="#list-fyp" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="body-sm">Final Year Project</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">6</span>
+            </a>
+            <a href="#list-interview" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">terminal</span>
+                <span data-design-text-token="body-sm">Interview Prep</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3</span>
+            </a>
+            <a href="#list-personal" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">person_outline</span>
+                <span data-design-text-token="body-sm">Personal</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3</span>
+            </a>
+            <button type="button" class="flex items-center gap-sm px-sm py-xs mt-xs rounded-sm text-primary hover:bg-primary-container/60 font-label text-label-lg transition-colors duration-state-change ease-state-change text-left">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">New list</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Bottom Utility Links -->
+      <div class="flex flex-col gap-xs pt-md border-t border-light-outline">
+        <a href="#activity" class="flex items-center gap-sm px-sm py-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">Activity</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-sm px-sm py-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="h-14 border-b border-light-outline bg-light-surface px-xl flex items-center justify-between gap-md shrink-0">
+        <!-- Search Field -->
+        <div class="flex-1 max-w-md">
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="block w-full">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search tasks, events, lists</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-md text-light-on-surface-variant text-body-lg pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search tasks, events, lists" class="w-full rounded bg-light-surface-card border border-light-outline pl-xl pr-md py-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </label>
+        </div>
+
+        <!-- Top Bar Right Controls -->
+        <div class="flex items-center gap-sm">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reminders" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-card text-light-on-surface-variant border border-light-outline hover:bg-light-surface-muted hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="1 reminder" class="absolute top-2 right-2 inline-block w-1.5 h-1.5 rounded-full bg-danger"></span>
+          </button>
+
+          <!-- COMPONENT: button-ai-with-icon -->
+          <button id="toggle-assistant-btn" data-component-id="button-ai-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-expanded="false" aria-controls="assistant-drawer" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-ai-container text-on-ai-container border border-ai/30 hover:bg-ai/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ai transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md text-ai" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Assistant</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body + Optional Collapsed Assistant Drawer -->
+      <div class="flex-1 flex min-w-0">
+
+        <!-- Main Today Canvas -->
+        <main class="flex-1 min-w-0 px-xl py-xl">
+          <div class="max-w-5xl mx-auto flex flex-col gap-lg">
+
+            <!-- Compact Header -->
+            <section aria-labelledby="today-heading" class="flex flex-wrap items-end justify-between gap-md pb-md border-b border-light-outline">
+              <div class="flex flex-col gap-xs">
+                <h1 id="today-heading" class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+                  Wednesday, 13 January
+                </h1>
+                <p class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">
+                  2 events, 3 tasks, 1 overdue
+                </p>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-sm bg-ai-container text-on-ai-container border border-ai/30 hover:bg-ai/10 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-body-md text-ai" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-lg">Plan my day</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-sm bg-light-surface-card border border-light-outline text-light-on-surface hover:bg-light-surface-muted font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-lg">Add task</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 2-Column Content Split: 2/3 Timeline + 1/3 Needs Attention -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl items-start">
+
+              <!-- Main Column (2/3): Timeline + Anytime today -->
+              <section aria-label="Today&#39;s timeline" class="lg:col-span-2 flex flex-col gap-lg">
+
+                <!-- Vertical Timeline -->
+                <div class="flex flex-col gap-sm">
+
+                  <!-- 09:00-10:00 Event: DBMS lecture -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">09:00–10:00</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-event" data-component-type="card" data-component-variant="filled" class="bg-primary-container border border-primary/20 rounded px-md py-md flex items-center justify-between gap-md">
+                        <div class="flex flex-col gap-xs">
+                          <h3 class="font-title text-title-sm text-on-primary-container" data-design-text-token="title-sm">DBMS lecture</h3>
+                          <p class="inline-flex items-center gap-xs font-body text-body-sm text-on-primary-container/80" data-design-text-token="body-sm">
+                            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">location_on</span>
+                            <span>Room 204</span>
+                          </p>
+                        </div>
+                        <span class="font-label text-label-sm text-primary px-sm py-xs rounded-sm bg-light-surface-card/70" data-design-text-token="label-sm">Event</span>
+                      </article>
+                    </div>
+                  </div>
+
+                  <!-- 11:00-12:00 Event: Project review with guide -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">11:00–12:00</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-event" data-component-type="card" data-component-variant="filled" class="bg-primary-container border border-primary/20 rounded px-md py-md flex items-center justify-between gap-md">
+                        <div class="flex flex-col gap-xs">
+                          <h3 class="font-title text-title-sm text-on-primary-container" data-design-text-token="title-sm">Project review with guide</h3>
+                          <p class="inline-flex items-center gap-xs font-body text-body-sm text-on-primary-container/80" data-design-text-token="body-sm">
+                            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">location_on</span>
+                            <span>Lab 3</span>
+                          </p>
+                        </div>
+                        <span class="font-label text-label-sm text-primary px-sm py-xs rounded-sm bg-light-surface-card/70" data-design-text-token="label-sm">Event</span>
+                      </article>
+                    </div>
+                  </div>
+
+                  <!-- "Now" Line (13:40, during Write literature survey 13:00-15:00) -->
+                  <div class="grid grid-cols-12 gap-md items-center py-xs" aria-label="Current time 13:40">
+                    <div class="col-span-2 text-right">
+                      <span class="font-label text-label-sm text-primary font-medium tabular-nums" data-design-text-token="label-sm">Now · 13:40</span>
+                    </div>
+                    <div class="col-span-10 flex items-center">
+                      <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                      <div class="h-px flex-1 bg-primary"></div>
+                    </div>
+                  </div>
+
+                  <!-- 13:00-15:00 Task (Running Now): Write literature survey -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-primary font-medium tabular-nums" data-design-text-token="label-md">13:00–15:00</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-task" data-component-type="card" data-component-variant="interactive" class="bg-primary-container/30 border-2 border-primary rounded px-md py-md editorial-shadow flex flex-col gap-md">
+                        <div class="flex items-start justify-between gap-md">
+                          <div class="flex items-center gap-md min-w-0">
+                            <input type="checkbox" aria-label="Mark Write literature survey as done" class="task-checkbox h-4 w-4 rounded-sm border-primary text-primary focus:ring-primary cursor-pointer">
+                            <div class="flex flex-col gap-xs min-w-0">
+                              <div class="flex flex-wrap items-center gap-sm">
+                                <h3 class="task-title font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Write literature survey</h3>
+                                <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">In progress</span>
+                              </div>
+                              <div class="flex flex-wrap items-center gap-sm">
+                                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Final Year Project</span>
+                                <span class="text-light-outline-strong" aria-hidden="true">·</span>
+                                <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">2h</span>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- COMPONENT: badge-priority-high -->
+                          <span data-component-id="badge-priority-high" data-component-type="badge" data-component-variant="status" role="status" class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-danger-container text-on-danger-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                            <span data-design-text-token="label-sm">High</span>
+                          </span>
+                        </div>
+                        <div class="flex items-center gap-sm pl-7">
+                          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-primary/90 transition-colors duration-state-change ease-state-change">
+                            <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+                            <span data-design-text-token="label-sm">Done</span>
+                          </button>
+                          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-light-surface-card border border-light-outline-strong text-light-on-surface font-label text-label-sm hover:bg-light-surface-muted transition-colors duration-state-change ease-state-change">
+                            <span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>
+                            <span data-design-text-token="label-sm">Need more time</span>
+                          </button>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+
+                  <!-- 15:00-16:00 Task: Revise binary trees -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">15:00–16:00</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-task" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-card border border-light-outline rounded px-md py-md editorial-shadow hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-start justify-between gap-md">
+                        <div class="flex items-center gap-md min-w-0">
+                          <input type="checkbox" aria-label="Mark Revise binary trees as done" class="task-checkbox h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                          <div class="flex flex-col gap-xs min-w-0">
+                            <h3 class="task-title font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Revise binary trees</h3>
+                            <div class="flex flex-wrap items-center gap-sm">
+                              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Interview Prep</span>
+                              <span class="text-light-outline-strong" aria-hidden="true">·</span>
+                              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">1h</span>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- COMPONENT: badge-priority-medium -->
+                        <span data-component-id="badge-priority-medium" data-component-type="badge" data-component-variant="status" role="status" class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                          <span data-design-text-token="label-sm">Medium</span>
+                        </span>
+                      </article>
+                    </div>
+                  </div>
+
+                  <!-- 16:00-17:00 Event: Gym -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">16:00–17:00</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-event" data-component-type="card" data-component-variant="filled" class="bg-primary-container border border-primary/20 rounded px-md py-md flex items-center justify-between gap-md">
+                        <div class="flex flex-col gap-xs">
+                          <h3 class="font-title text-title-sm text-on-primary-container" data-design-text-token="title-sm">Gym</h3>
+                          <p class="inline-flex items-center gap-xs font-body text-body-sm text-on-primary-container/80" data-design-text-token="body-sm">
+                            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">location_on</span>
+                            <span>Sports Complex</span>
+                          </p>
+                        </div>
+                        <span class="font-label text-label-sm text-primary px-sm py-xs rounded-sm bg-light-surface-card/70" data-design-text-token="label-sm">Event</span>
+                      </article>
+                    </div>
+                  </div>
+
+                  <!-- 17:30 Task: Call Rahul -->
+                  <div class="grid grid-cols-12 gap-md items-stretch">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">17:30</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-task" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-card border border-light-outline rounded px-md py-md editorial-shadow hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-start justify-between gap-md">
+                        <div class="flex items-center gap-md min-w-0">
+                          <input type="checkbox" aria-label="Mark Call Rahul as done" class="task-checkbox h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                          <div class="flex flex-col gap-xs min-w-0">
+                            <h3 class="task-title font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Call Rahul</h3>
+                            <div class="flex flex-wrap items-center gap-sm">
+                              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Personal</span>
+                              <span class="text-light-outline-strong" aria-hidden="true">·</span>
+                              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">15 min</span>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- COMPONENT: badge-priority-low -->
+                        <span data-component-id="badge-priority-low" data-component-type="badge" data-component-variant="status" role="status" class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-surface-muted text-light-on-surface-variant font-label text-label-sm">
+                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                          <span data-design-text-token="label-sm">Low</span>
+                        </span>
+                      </article>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Anytime today -->
+                <div class="flex flex-col gap-sm pt-sm border-t border-light-outline">
+                  <div class="grid grid-cols-12 gap-md items-start">
+                    <div class="col-span-2 pt-md text-right">
+                      <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Anytime today</span>
+                    </div>
+                    <div class="col-span-10">
+                      <article data-component-id="card-task" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-card border border-light-outline rounded px-md py-md editorial-shadow hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-start justify-between gap-md">
+                        <div class="flex items-center gap-md min-w-0">
+                          <input type="checkbox" aria-label="Mark Reply to placement cell as done" class="task-checkbox h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                          <div class="flex flex-col gap-xs min-w-0">
+                            <h3 class="task-title font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Reply to placement cell</h3>
+                            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">College</span>
+                          </div>
+                        </div>
+                        <span data-component-id="badge-priority-medium" data-component-type="badge" data-component-variant="status" role="status" class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+                          <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                          <span data-design-text-token="label-sm">Medium</span>
+                        </span>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right Column (1/3): Needs attention -->
+              <aside aria-label="Needs attention" class="lg:col-span-1 flex flex-col gap-lg">
+
+                <!-- Needs attention -->
+                <section aria-labelledby="needs-attention-heading" class="bg-light-surface-card border border-light-outline rounded p-lg editorial-shadow flex flex-col gap-md">
+                  <h2 id="needs-attention-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+                    Needs attention
+                  </h2>
+
+                  <div class="flex flex-col gap-md">
+                    <!-- Overdue item -->
+                    <div class="flex items-center gap-sm">
+                      <input type="checkbox" aria-label="Mark Submit lab record as done" class="task-checkbox h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                      <div class="flex flex-col gap-xs min-w-0">
+                        <p class="task-title font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Submit lab record</p>
+                        <p class="font-label text-label-sm text-danger" data-design-text-token="label-sm">Overdue since yesterday</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">College</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+              </aside>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Assistant Panel (Collapsed by default) -->
+        <aside id="assistant-drawer" hidden aria-label="LifeOS Assistant" class="w-80 shrink-0 border-l border-light-outline bg-light-surface-card p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between pb-sm border-b border-light-outline">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-title-md text-ai" aria-hidden="true">auto_awesome</span>
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Assistant</h2>
+              </div>
+              <button id="close-assistant-btn" type="button" aria-label="Close assistant" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div class="p-md rounded bg-ai-container/60 border border-ai/20 flex flex-col gap-xs">
+              <p class="font-label text-label-sm text-ai" data-design-text-token="label-sm">Suggestion</p>
+              <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                You have a free 10:00–11:00 slot between DBMS lecture and your Project review. Want to knock out &#34;Submit lab record&#34; then?
+              </p>
+            </div>
+          </div>
+          <div class="pt-sm border-t border-light-outline">
+            <input type="text" placeholder="Ask Assistant..." class="w-full rounded bg-light-surface border border-ai px-md py-sm font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-ai/20">
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Dialog Overlay: Revised plan (Task does not fit) -->
+  <div class="fixed inset-0 z-40 bg-light-on-surface/25 flex items-center justify-center p-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="revised-plan-title" class="w-full max-w-4xl bg-light-surface-card border border-light-outline rounded dialog-shadow flex flex-col overflow-hidden">
+      <!-- Dialog Header -->
+      <div class="px-xl py-lg border-b border-light-outline bg-light-surface flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-headline-md text-ai" aria-hidden="true">auto_awesome</span>
+          <div class="flex flex-col gap-xs">
+            <h2 id="revised-plan-title" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+              Revised plan
+            </h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              1 hour added to Literature survey
+            </p>
+          </div>
+        </div>
+        <button type="button" aria-label="Close revised plan" class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Dialog Body: Aligned Current vs Proposed Time Axes -->
+      <div class="px-xl py-lg flex flex-col gap-lg">
+
+        <!-- Column Headers -->
+        <div class="grid grid-cols-12 gap-md items-center">
+          <div class="col-span-1"></div>
+          <div class="col-span-5 flex items-center justify-between">
+            <span class="font-label text-label-md uppercase tracking-wider text-light-on-surface-variant" data-design-text-token="label-md">Current</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">13:00–18:00</span>
+          </div>
+          <div class="col-span-1"></div>
+          <div class="col-span-5 flex items-center justify-between">
+            <span class="font-label text-label-md uppercase tracking-wider text-ai" data-design-text-token="label-md">Proposed</span>
+            <span class="font-label text-label-sm text-warning tabular-nums" data-design-text-token="label-sm">1 task doesn&#39;t fit</span>
+          </div>
+        </div>
+
+        <!-- Aligned Time Grid (13:00 to 18:00, 1h = 72px, total 360px) -->
+        <div class="grid grid-cols-12 gap-md items-start">
+
+          <!-- Time Axis Labels -->
+          <div class="col-span-1 relative select-none" style="height: 360px;">
+            <span class="absolute right-0 -top-2 font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">13:00</span>
+            <span class="absolute right-0 font-label text-label-sm text-light-on-surface-variant tabular-nums" style="top: 64px;" data-design-text-token="label-sm">14:00</span>
+            <span class="absolute right-0 font-label text-label-sm text-light-on-surface-variant tabular-nums" style="top: 136px;" data-design-text-token="label-sm">15:00</span>
+            <span class="absolute right-0 font-label text-label-sm text-light-on-surface-variant tabular-nums" style="top: 208px;" data-design-text-token="label-sm">16:00</span>
+            <span class="absolute right-0 font-label text-label-sm text-light-on-surface-variant tabular-nums" style="top: 280px;" data-design-text-token="label-sm">17:00</span>
+            <span class="absolute right-0 font-label text-label-sm text-light-on-surface-variant tabular-nums" style="top: 344px;" data-design-text-token="label-sm">18:00</span>
+          </div>
+
+          <!-- Current Column -->
+          <div class="col-span-5 relative bg-light-surface border border-light-outline rounded-sm overflow-hidden" style="height: 360px;">
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 72px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 144px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 216px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 288px;"></div>
+
+            <!-- Current: 13:00-15:00 Literature survey -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-card border border-primary px-md py-sm flex flex-col justify-between" style="top: 4px; height: 136px;">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Literature survey</span>
+                <span class="font-label text-label-sm text-primary shrink-0" data-design-text-token="label-sm">Now</span>
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">13:00–15:00 · 2h</span>
+            </div>
+
+            <!-- Current: 15:00-16:00 Binary trees -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-card border border-warning px-md py-xs flex flex-col justify-center gap-xs" style="top: 148px; height: 64px;">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Binary trees</span>
+                <span class="font-label text-label-sm text-warning shrink-0" data-design-text-token="label-sm">Displaced</span>
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">15:00–16:00 · 1h</span>
+            </div>
+
+            <!-- Current: 16:00-17:00 Gym (Fixed Event) -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-muted border border-light-outline px-md py-xs flex items-center justify-between gap-sm" style="top: 220px; height: 64px;">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Gym</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">16:00–17:00 · Fixed</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-light-on-surface-variant shrink-0" aria-label="Fixed event">lock</span>
+            </div>
+
+            <!-- Current: 17:30 Call Rahul -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-card border border-light-outline px-md flex items-center justify-between gap-sm" style="top: 320px; height: 34px;">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Call Rahul</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">17:30</span>
+            </div>
+          </div>
+
+          <!-- Center Arrow Gutter -->
+          <div class="col-span-1 relative flex flex-col items-center" style="height: 360px;">
+            <span class="material-symbols-outlined text-title-md text-ai absolute" style="top: 62px;" aria-hidden="true">arrow_forward</span>
+            <span class="material-symbols-outlined text-title-md text-warning absolute" style="top: 172px;" aria-hidden="true">close</span>
+          </div>
+
+          <!-- Proposed Column -->
+          <div class="col-span-5 relative bg-light-surface border border-ai/30 rounded-sm overflow-hidden" style="height: 360px;">
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 72px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 144px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 216px;"></div>
+            <div class="absolute inset-x-0 border-t border-light-outline/70" style="top: 288px;"></div>
+
+            <!-- Proposed: 13:00-16:00 Literature survey (extended 1h, violet) -->
+            <div class="absolute inset-x-2 rounded-sm bg-ai-container/60 border border-ai px-md py-sm flex flex-col justify-between" style="top: 4px; height: 208px;">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="font-title text-title-sm text-on-ai-container" data-design-text-token="title-sm">Literature survey</span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-light-surface-card border border-ai/30 font-label text-label-sm text-ai shrink-0">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_downward</span>
+                  <span data-design-text-token="label-sm">+1h</span>
+                </span>
+              </div>
+              <span class="font-label text-label-sm text-on-ai-container/80 tabular-nums" data-design-text-token="label-sm">13:00–16:00 · Extended 1h</span>
+            </div>
+
+            <!-- Proposed: 16:00-17:00 Gym (unchanged, fixed event) -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-muted border border-light-outline px-md py-xs flex items-center justify-between gap-sm" style="top: 220px; height: 64px;">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Gym</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">16:00–17:00 · Unchanged</span>
+              </div>
+              <span class="material-symbols-outlined text-body-md text-light-on-surface-variant shrink-0" aria-label="Fixed event">lock</span>
+            </div>
+
+            <!-- Proposed: 17:30 Call Rahul (unchanged) -->
+            <div class="absolute inset-x-2 rounded-sm bg-light-surface-card border border-light-outline px-md flex items-center justify-between gap-sm" style="top: 320px; height: 34px;">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Call Rahul</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">17:30 · Unchanged</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Amber Overflow Note -->
+        <div role="status" class="bg-warning-container border border-warning/40 rounded-sm px-md py-sm flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-warning shrink-0" aria-hidden="true">warning_amber</span>
+            <p class="font-body text-body-md text-on-warning-container" data-design-text-token="body-md">
+              Binary trees does not fit today. Due Friday.
+            </p>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" class="px-md py-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:opacity-95 whitespace-nowrap">
+              <span data-design-text-token="label-md">Move to tomorrow</span>
+            </button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-light-surface-card border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-muted whitespace-nowrap">
+              <span data-design-text-token="label-md">Leave unscheduled</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dialog Footer -->
+      <div class="px-xl py-md border-t border-light-outline bg-light-surface flex items-center justify-end gap-sm">
+        <button type="button" class="px-md py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg whitespace-nowrap">
+          <span data-design-text-token="label-lg">Keep current plan</span>
+        </button>
+        <button type="button" class="px-md py-sm rounded-sm bg-light-surface-card border border-light-outline text-light-on-surface hover:bg-light-surface-muted font-label text-label-lg whitespace-nowrap">
+          <span data-design-text-token="label-lg">Edit</span>
+        </button>
+        <button type="button" class="px-lg py-sm rounded-sm bg-primary text-on-primary hover:opacity-95 font-label text-label-lg whitespace-nowrap">
+          <span data-design-text-token="label-lg">Apply changes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('toggle-assistant-btn');
+      var closeBtn = document.getElementById('close-assistant-btn');
+      var drawer = document.getElementById('assistant-drawer');
+      var aiInput = document.getElementById('ai-command-input');
+
+      function setDrawerOpen(open) {
+        if (!drawer || !toggleBtn) return;
+        drawer.hidden = !open;
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          setDrawerOpen(drawer.hidden);
+        });
+      }
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          setDrawerOpen(false);
+        });
+      }
+
+      document.querySelectorAll('[data-ai-chip]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          if (aiInput) {
+            aiInput.value = chip.getAttribute('data-ai-chip') || '';
+            aiInput.focus();
+          }
+        });
+      });
+
+      document.querySelectorAll('.task-checkbox').forEach(function (box) {
+        box.addEventListener('change', function () {
+          var container = box.closest('article') || box.parentElement;
+          var title = container ? container.querySelector('.task-title') : null;
+          if (title) {
+            title.classList.toggle('line-through', box.checked);
+            title.classList.toggle('text-light-on-surface-variant', box.checked);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (aiInput) aiInput.focus();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

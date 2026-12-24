@@ -9,9 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "npm run e2e:phone & phone=$!; npm run e2e:laptop; laptop=$?; wait $phone && exit $laptop",
-    "e2e:phone": "playwright test --project phone --output test-results/phone",
-    "e2e:laptop": "E2E_WEB_PORT=5184 playwright test --project laptop --output test-results/laptop"
+    "e2e": "sh e2e/run.sh"
   },
   "dependencies": {
     "@ag-ui/client": "1.0.5",

@@ -187,3 +187,26 @@ def test_deleting_a_list(client, choice, left):
     client.delete(f"/api/lists/{college}", params={"tasks": choice})
     assert [row["name"] for row in client.get("/api/lists").json()] == ["Inbox"]
     assert titles(client, list_id=inbox_id(client)) == left
+
+
+def test_attention_is_what_is_pending_but_not_planned_today(client):
+    now = today(client)
+    day = {n: str(now + timedelta(days=n)) for n in range(-2, 4)}
+    add(client, "overdue", due_date=day[-1])
+    add(client, "missed", planned_date=day[-1])
+    add(client, "missed, due later", planned_date=day[-1], due_date=day[3])
+    add(client, "due today", due_date=day[0])
+    add(client, "due in two days", due_date=day[2])
+    add(client, "due in three days", due_date=day[3])
+    add(client, "due soon but planned", due_date=day[2], planned_date=day[1])
+    add(client, "overdue but planned today", due_date=day[-1], planned_date=day[0])
+    add(client, "someday")
+    finished = add(client, "finished", due_date=day[-1])["id"]
+    client.patch(f"/api/tasks/{finished}", json={"status": "done"})
+    assert titles(client, view="attention") == [
+        "overdue",
+        "due today",
+        "due in two days",
+        "missed, due later",
+        "missed",
+    ]

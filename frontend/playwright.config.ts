@@ -24,7 +24,10 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${web} --strictPort`,
       url: `http://localhost:${web}`,
-      env: { API_URL: `http://127.0.0.1:${api}` },
+      env: {
+        API_URL: `http://127.0.0.1:${api}`,
+        VITE_CACHE_DIR: `node_modules/.vite-e2e-${web}`,
+      },
     },
   ],
 })

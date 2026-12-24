@@ -40,7 +40,7 @@ cd backend && uv run ruff check . && uv run pytest
 cd frontend && npm run lint && npm test && npm run build
 ```
 
-Browser tests at phone and laptop widths. They need Google Chrome and free ports 8010, 8011, 5183 and 5184. Both widths run at the same time, each with its own database.
+Browser tests at phone and laptop widths. They need Google Chrome and free ports 8010 to 8013 and 5183 to 5186. They run in four parts at the same time, each with its own database. The app may stay open. List new test files in `frontend/e2e/run.sh`.
 
 ```bash
 cd frontend && npm run e2e

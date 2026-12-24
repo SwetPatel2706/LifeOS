@@ -53,6 +53,8 @@
 | 2026-12-24 | Look-ups are shown as a card only when the request changed nothing. | They are often just a step on the way to a change. |
 | 2026-12-24 | A stopped or failed request is dropped when the user writes something new. "Try again" continues it instead. | The model otherwise did the stopped request together with the next one. |
 | 2026-12-24 | Phase 3 closed: 26 of 26 commands in `evals/commands.jsonl` passed on `qwen3.5:9b`, with no approval violations. | The prompt was tuned on these same commands, so phase 6 needs new ones. Replies took about 7 to 25 s on the owner's Mac. |
+| 2026-12-24 | Today shows events and timed tasks in order, then "Anytime today", then "Needs attention": overdue, planned for an earlier day, or due within 2 days without a day. Replaces the plain list and the "missed" view. | It asked only for tasks planned today, so events and tasks due soon were missing. |
+| 2026-12-24 | Browser tests run in four parts, each server with its own Vite cache. | Servers sharing one cache broke each other's pages, and refused to start while the app was open. |
 
 ## Open
 

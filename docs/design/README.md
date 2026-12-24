@@ -10,5 +10,6 @@ Screens from the Stitch project "Project 16565037744399894360", exported on 2026
 | `calendar` | Week view, for phase 2 |
 | `quick-add`, `new-list` | Dialogs |
 | `empty-list` | A list with no tasks |
+| `today-replan`, `today-replan-no-fit` (HTML only) | Reviewing a new plan, for phase 4 |
 
 Stitch returned no screenshot files for these screens, so each image is the HTML rendered in Chrome. The project has more screens (Today, Reminders, Settings, and the Assistant ones, which phase 3 read from Stitch without exporting); export them in the phase that needs them.
