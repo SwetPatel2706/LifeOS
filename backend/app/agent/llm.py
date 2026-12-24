@@ -5,14 +5,14 @@ from typing import Any
 from langchain.agents.middleware import ModelFallbackMiddleware
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 from app.config import Settings
 
 
 class FakeModel(BaseChatModel):
-    """Offline stand-in: asks to save the last message as a note, then reports the result."""
+    """Offline stand-in that repeats the last message. Phase 3 gives it tool calls."""
 
     @property
     def _llm_type(self) -> str:
@@ -22,12 +22,7 @@ class FakeModel(BaseChatModel):
         return self
 
     def _generate(self, messages: list[BaseMessage], *args: Any, **kwargs: Any) -> ChatResult:
-        last = messages[-1]
-        if isinstance(last, ToolMessage):
-            reply = AIMessage(content=last.text)
-        else:
-            call = {"name": "add_note", "args": {"title": last.text}, "id": f"call_{len(messages)}"}
-            reply = AIMessage(content="", tool_calls=[call])
+        reply = AIMessage(content=messages[-1].text)
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
 

@@ -19,14 +19,28 @@
 | 2026-12-24 | Local models are connected later. Phase 0 was verified once with Ollama `qwen3.5:4b`, loaded temporarily. | Gemini refused the current key's project. |
 | 2026-12-24 | Phase 0 closed, with the Gemini check carried into the next phase. | Approval flow proven with a real model. |
 | 2026-12-24 | A failed model run shows a message in the chat. | It failed silently before. |
+| 2026-12-24 | Completing a task with unfinished subtasks asks whether to complete them too. Deleting a task deletes its subtasks, and one Undo restores all. | Plan was silent; owner approved. |
+| 2026-12-24 | Until phase 4, Today is a list of tasks planned today plus overdue ones. | Owner approved; the timeline needs the calendar. |
+| 2026-12-24 | Tasks are ordered by due date and time, undated last, then oldest first. | Plan was silent; owner approved. |
+| 2026-12-24 | Calendar, Assistant and Settings show the phase they arrive in. Title search is in phase 1. | Keeps the shell complete without inventing screens. |
+| 2026-12-24 | Undo restores only the fields that change altered, and asks first if they changed again. Undo itself is not logged and there is no redo. | Later edits to other fields are kept. |
+| 2026-12-24 | Lists are soft-deleted (`deleted_at`), and the settings table holds only the timezone for now. | Needed for undo; the rest arrives with the Settings screen. |
+| 2026-12-24 | The API applies Alembic migrations when it starts. The phase 0 spike and its chat UI are removed. | One command to run; the assistant is rebuilt in phase 3. |
+| 2026-12-24 | shadcn/ui with Radix (`radix-nova`), Inter and Newsreader bundled locally. Controls are 44px below 768px. | Plan tokens and touch targets; no font CDN. |
+| 2026-12-24 | Backend tests use a `lifeos_test` PostgreSQL database; browser tests use `lifeos_e2e` and the installed Google Chrome. | Tests the real migrations without a browser download. |
+| 2026-12-24 | Deleting a task by hand asks for confirmation, and can still be undone. | Owner's choice. |
 
 ## Open
 
+- Today drops an unfinished task planned for an earlier day if it has no due date. Suggested: list it with the overdue ones. Not yet decided.
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
 - Local fallback model.
-- Gemini key: `403 The Gemini API free tier is not available for this project`. Needs a key from a project with a free tier, then one trial run.
+- Gemini key: `403 The Gemini API free tier is not available for this project`. Rechecked 2026-12-24 at the start of phase 1 with both configured models: same 403. Google decides free-tier eligibility per project, so a new key in the same project will not help. Needed before phase 3; Ollama `qwen3.5:4b` is the fallback plan.
+- CopilotKit's dependencies have `npm audit` warnings. Recheck when phase 3 uses it again.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
+
+Phase 1 added Alembic, TanStack Query 5, React Router 8, shadcn 4.24.1, radix-ui 1.9, Playwright.
 
 Python 3.13, FastAPI 0.168.4, SQLAlchemy 2.1.10, LangChain 1.7.1, LangGraph 1.3.6, langchain-google-genai 4.6.1, ag-ui-langgraph 0.2.0, CopilotKit react-core 1.93.1, React 19.3, Vite 8, TypeScript 7.1, Tailwind 4.3.5.

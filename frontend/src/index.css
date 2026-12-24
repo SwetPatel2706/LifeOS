@@ -1,5 +1,92 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader';
 
-body {
-  margin: 0;
+/* Design tokens from plan section 11. Violet (ai) is only for AI things. */
+:root {
+  --background: #faf9f6;
+  --foreground: #1c1b1a;
+  --card: #ffffff;
+  --card-foreground: #1c1b1a;
+  --popover: #ffffff;
+  --popover-foreground: #1c1b1a;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --primary-container: #e8f3f0;
+  --secondary: #f3f1eb;
+  --secondary-foreground: #1c1b1a;
+  --muted: #f3f1eb;
+  --muted-foreground: #6b6760;
+  --accent: #f3f1eb;
+  --accent-foreground: #1c1b1a;
+  --destructive: #b42318;
+  --danger-container: #ffedea;
+  --warning: #b45309;
+  --warning-container: #ffede5;
+  --ai: #6d5bd0;
+  --ai-container: #f4eeff;
+  --border: #e7e4dd;
+  --input: #d5d0c5;
+  --ring: #0f766e;
+  --radius: 10px;
+}
+
+@theme {
+  --breakpoint-wide: 75rem; /* 1200px: full sidebar, task panel beside the content */
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', sans-serif;
+  --font-heading: 'Newsreader Variable', serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-danger-container: var(--danger-container);
+  --color-warning: var(--warning);
+  --color-warning-container: var(--warning-container);
+  --color-ai: var(--ai);
+  --color-ai-container: var(--ai-container);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 6px;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: 14px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply m-0 bg-background text-sm text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

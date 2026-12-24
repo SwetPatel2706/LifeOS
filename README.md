@@ -2,7 +2,7 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phase 0 (setup and approval trial) complete; phase 1 (tasks and lists) is next. The only feature is a chat that saves a note after you approve it.
+Status: phase 1 (tasks and lists) is complete: lists, tasks, subtasks, smart views, search, and an activity log with undo. The calendar (phase 2) and assistant (phase 3) are not built yet, so no model key is needed.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ Node 25, [uv](https://docs.astral.sh/uv/) and a Docker engine with Compose (on m
 ## Run
 
 ```bash
-cp .env.example .env    # then set GOOGLE_API_KEY, or set MODEL=fake:echo and clear FALLBACK_MODEL
+cp .env.example .env    # model keys are not used until phase 3
 docker compose up -d --wait
 ```
 
@@ -23,7 +23,9 @@ cd backend && uv run uvicorn app.main:app --reload --port 8000
 cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. The API creates and updates the database tables when it starts.
+
+There is no sign-in, so keep it on your own machine. To try the phone layout, use your browser's device toolbar.
 
 ## Check
 
@@ -34,3 +36,11 @@ cd backend && uv run ruff check . && uv run pytest
 ```bash
 cd frontend && npm run lint && npm test && npm run build
 ```
+
+Browser tests at phone and laptop widths. They need Google Chrome and free ports 8010 and 5183.
+
+```bash
+cd frontend && npm run e2e
+```
+
+The tests need the database container running. They use their own databases and leave yours alone.

@@ -1,7 +1,120 @@
-export type Note = { id: number; title: string; created_at: string }
+export type Priority = 'none' | 'low' | 'medium' | 'high'
 
-export async function fetchNotes(): Promise<Note[]> {
-  const response = await fetch('/api/spike/notes')
-  if (!response.ok) throw new Error(`Could not load notes (${response.status})`)
-  return response.json()
+export type Task = {
+  id: number
+  list_id: number
+  parent_id: number | null
+  parent_title: string | null
+  title: string
+  description: string
+  status: 'todo' | 'done'
+  priority: Priority
+  due_date: string | null
+  due_time: string | null
+  planned_date: string | null
+  start_time: string | null
+  duration_min: number | null
+  overdue: boolean
+  subtasks_done: number
+  subtasks_total: number
+}
+
+export type TaskDetail = Task & { subtasks: Task[] }
+
+export type TaskFields = Partial<
+  Pick<
+    Task,
+    | 'title'
+    | 'list_id'
+    | 'parent_id'
+    | 'description'
+    | 'status'
+    | 'priority'
+    | 'due_date'
+    | 'due_time'
+    | 'planned_date'
+    | 'start_time'
+    | 'duration_min'
+  >
+> & { complete_subtasks?: boolean }
+
+export type TaskList = {
+  id: number
+  name: string
+  is_inbox: boolean
+  open_count: number
+  total_count: number
+}
+
+export type Meta = {
+  timezone: string
+  today: string
+  counts: { today: number; upcoming: number; overdue: number }
+}
+
+export type Activity = {
+  id: number
+  actor: 'user' | 'ai'
+  summary: string
+  created_at: string
+  undone_at: string | null
+  items: {
+    entity_type: 'list' | 'task'
+    entity_id: number
+    label: string
+    fields: { field: string; before: string | number | null; after: string | number | null }[]
+  }[]
+}
+
+export type Written = { id: number; change_set_id: number | null }
+
+export type View = 'today' | 'upcoming' | 'overdue' | 'completed' | 'all'
+export type TaskQuery = { view?: View; list_id?: number; q?: string }
+
+export class ApiError extends Error {
+  status: number
+  code: string
+  details: Record<string, unknown>
+
+  constructor(status: number, body: Record<string, unknown>) {
+    super(typeof body.message === 'string' ? body.message : `Request failed (${status})`)
+    this.status = status
+    this.code = typeof body.code === 'string' ? body.code : 'error'
+    this.details = body
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!response.ok) {
+    throw new ApiError(response.status, await response.json().catch(() => ({})))
+  }
+  return response.status === 204 ? (undefined as T) : response.json()
+}
+
+export const api = {
+  meta: () => request<Meta>('GET', '/meta'),
+  lists: () => request<TaskList[]>('GET', '/lists'),
+  tasks: (query: TaskQuery) => {
+    const params = new URLSearchParams(
+      Object.entries(query).map(([key, value]) => [key, String(value)]),
+    )
+    return request<Task[]>('GET', `/tasks?${params}`)
+  },
+  task: (id: number) => request<TaskDetail>('GET', `/tasks/${id}`),
+  activity: (actor?: 'user' | 'ai') =>
+    request<Activity[]>('GET', actor ? `/activity?actor=${actor}` : '/activity'),
+
+  createTask: (fields: TaskFields) => request<Written>('POST', '/tasks', fields),
+  updateTask: (id: number, fields: TaskFields) => request<Written>('PATCH', `/tasks/${id}`, fields),
+  deleteTask: (id: number) => request<Written>('DELETE', `/tasks/${id}`),
+  createList: (name: string) => request<Written>('POST', '/lists', { name }),
+  renameList: (id: number, name: string) => request<Written>('PATCH', `/lists/${id}`, { name }),
+  deleteList: (id: number, tasks: 'move' | 'delete') =>
+    request<Written>('DELETE', `/lists/${id}?tasks=${tasks}`),
+  undo: (id: number, force = false) => request<void>('POST', `/activity/${id}/undo`, { force }),
 }

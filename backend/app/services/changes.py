@@ -1,0 +1,76 @@
+"""The change log. Every write goes through `Writer`, so every write can be undone."""
+
+from datetime import date, datetime, time
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.models import Change, ChangeSet, Task, TaskList
+
+ENTITIES: dict[str, type[Task] | type[TaskList]] = {"task": Task, "list": TaskList}
+
+
+def now() -> datetime:
+    return datetime.now().astimezone()
+
+
+def snapshot(entity: Task | TaskList) -> dict[str, Any]:
+    """The row as JSON-safe values, without the columns the database fills in."""
+    values = {}
+    for column in entity.__table__.columns:
+        if column.name in ("id", "created_at"):
+            continue
+        value = getattr(entity, column.name)
+        values[column.name] = value.isoformat() if isinstance(value, date | time) else value
+    return values
+
+
+def restore(entity: Task | TaskList, name: str, value: Any) -> None:
+    """Set one column from its snapshot form."""
+    if value is not None:
+        kind = entity.__table__.columns[name].type.python_type
+        if kind in (date, time, datetime):
+            value = kind.fromisoformat(value)
+    setattr(entity, name, value)
+
+
+class Writer:
+    """Collects the rows touched by one action and saves them as one change set."""
+
+    def __init__(self, session: Session, actor: str = "user"):
+        self.session = session
+        self.actor = actor
+        self._before: dict[tuple[str, int], dict[str, Any] | None] = {}
+        self._entities: dict[tuple[str, int], Task | TaskList] = {}
+
+    def create(self, entity: Task | TaskList) -> None:
+        self.session.add(entity)
+        self.session.flush()
+        key = (entity.__tablename__, entity.id)
+        self._before[key] = None
+        self._entities[key] = entity
+
+    def update(self, entity: Task | TaskList, **values: Any) -> None:
+        key = (entity.__tablename__, entity.id)
+        if key not in self._entities:
+            self._before[key] = snapshot(entity)
+            self._entities[key] = entity
+        for name, value in values.items():
+            setattr(entity, name, value)
+
+    def commit(self, summary: str) -> int | None:
+        """Returns the change set id, or None when nothing actually changed."""
+        self.session.flush()
+        changes = []
+        for (entity_type, entity_id), entity in self._entities.items():
+            before, after = self._before[entity_type, entity_id], snapshot(entity)
+            if before != after:
+                changes.append(
+                    Change(entity_type=entity_type, entity_id=entity_id, before=before, after=after)
+                )
+        change_set = None
+        if changes:
+            change_set = ChangeSet(actor=self.actor, summary=summary, changes=changes)
+            self.session.add(change_set)
+        self.session.commit()
+        return change_set.id if change_set else None

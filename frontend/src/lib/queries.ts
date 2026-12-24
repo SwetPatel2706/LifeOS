@@ -1,0 +1,22 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { api, type TaskQuery } from './api'
+
+// The meta query is refreshed every minute so "today" and "overdue" move on by themselves.
+export const useMeta = () =>
+  useQuery({ queryKey: ['meta'], queryFn: api.meta, refetchInterval: 60_000 })
+
+export const useLists = () => useQuery({ queryKey: ['lists'], queryFn: api.lists })
+
+export const useTasks = (query: TaskQuery) =>
+  useQuery({
+    queryKey: ['tasks', query],
+    queryFn: () => api.tasks(query),
+    refetchInterval: 60_000,
+    placeholderData: query.q === undefined ? undefined : keepPreviousData,
+  })
+
+export const useTask = (id: number) =>
+  useQuery({ queryKey: ['task', id], queryFn: () => api.task(id), retry: false })
+
+export const useActivity = (actor?: 'user' | 'ai') =>
+  useQuery({ queryKey: ['activity', actor ?? 'all'], queryFn: () => api.activity(actor) })

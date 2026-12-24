@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Year Project — LifeOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26b8aeb18a91b432===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F3F0',
+        'on-primary-container': '#003733',
+        'ai': '#6D5BD0',
+        'on-ai': '#FFFFFF',
+        'ai-container': '#F4EEFF',
+        'on-ai-container': '#2F1090',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE5',
+        'on-warning-container': '#532200',
+        'danger': '#B42318',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFEDEA',
+        'on-danger-container': '#690001',
+        'light-background': '#FAF9F6',
+        'light-surface': '#FAF9F6',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-muted': '#F3F1EB',
+        'light-on-surface': '#1C1B1A',
+        'light-on-surface-variant': '#6B6760',
+        'light-outline': '#E7E4DD',
+        'light-outline-strong': '#D5D0C5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    [hidden] { display: none !important; }
+    .editorial-shadow {
+      box-shadow: 0 1px 3px rgba(28, 27, 26, 0.04), 0 1px 2px rgba(28, 27, 26, 0.02);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex bg-light-background">
+
+    <!-- Left Sidebar (240px = w-60, verbatim shell with Final Year Project active) -->
+    <aside class="w-60 shrink-0 min-h-screen bg-light-surface border-r border-light-outline flex flex-col justify-between px-md py-lg">
+      <div class="flex flex-col gap-lg">
+        <!-- Wordmark -->
+        <div class="px-sm flex items-center justify-between">
+          <a href="#today" class="inline-flex items-baseline gap-xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="font-headline text-headline-lg text-light-on-surface tracking-tight" data-design-text-token="headline-lg">LifeOS</span>
+          </a>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-xs">
+          <a href="#today" class="flex items-center gap-sm px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="label-lg">Today</span>
+          </a>
+          <a href="#calendar" class="flex items-center gap-sm px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-lg">Calendar</span>
+          </a>
+          <a href="#assistant" class="flex items-center gap-sm px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-ai" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Assistant</span>
+          </a>
+        </nav>
+
+        <!-- Smart Views -->
+        <nav aria-label="Smart views" class="flex flex-col gap-xs pt-sm border-t border-light-outline">
+          <a href="#upcoming" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">date_range</span>
+              <span data-design-text-token="label-lg">Upcoming</span>
+            </span>
+          </a>
+          <a href="#overdue" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">error_outline</span>
+              <span data-design-text-token="label-lg">Overdue</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">1</span>
+            </span>
+          </a>
+          <a href="#completed" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Completed</span>
+            </span>
+          </a>
+          <a href="#all-tasks" class="flex items-center justify-between px-sm py-sm rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">All Tasks</span>
+            </span>
+          </a>
+        </nav>
+
+        <!-- Lists (Final Year Project active) -->
+        <div class="flex flex-col gap-xs pt-sm border-t border-light-outline">
+          <div class="px-sm pb-xs">
+            <h2 class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant" data-design-text-token="label-sm">LISTS</h2>
+          </div>
+          <nav aria-label="Lists" class="flex flex-col gap-xs">
+            <a href="#list-inbox" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true" data-original-icon="tray">circle</span>
+                <span data-design-text-token="body-sm">Inbox</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">2</span>
+            </a>
+            <a href="#list-college" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">school</span>
+                <span data-design-text-token="body-sm">College</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">4</span>
+            </a>
+            <a href="#list-fyp" aria-current="page" class="flex items-center justify-between px-sm py-xs rounded-sm bg-primary-container text-on-primary-container font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="body-sm">Final Year Project</span>
+              </span>
+              <span class="font-label text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">6</span>
+            </a>
+            <a href="#list-interview" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">terminal</span>
+                <span data-design-text-token="body-sm">Interview Prep</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3</span>
+            </a>
+            <a href="#list-personal" class="flex items-center justify-between px-sm py-xs rounded-sm text-light-on-surface hover:bg-light-surface-muted font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">person_outline</span>
+                <span data-design-text-token="body-sm">Personal</span>
+              </span>
+              <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">3</span>
+            </a>
+            <button type="button" class="flex items-center gap-sm px-sm py-xs mt-xs rounded-sm text-primary hover:bg-primary-container/60 font-label text-label-lg transition-colors duration-state-change ease-state-change text-left">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">New list</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Bottom Utility Links -->
+      <div class="flex flex-col gap-xs pt-md border-t border-light-outline">
+        <a href="#activity" class="flex items-center gap-sm px-sm py-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">Activity</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-sm px-sm py-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar (verbatim shell) -->
+      <header class="h-14 border-b border-light-outline bg-light-surface px-xl flex items-center justify-between gap-md shrink-0">
+        <div class="flex-1 max-w-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="block w-full">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search tasks, events, lists</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-md text-light-on-surface-variant text-body-lg pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search tasks, events, lists" class="w-full rounded bg-light-surface-card border border-light-outline pl-xl pr-md py-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reminders" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-card text-light-on-surface-variant border border-light-outline hover:bg-light-surface-muted hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="1 reminder" class="absolute top-2 right-2 inline-block w-1.5 h-1.5 rounded-full bg-danger"></span>
+          </button>
+
+          <button data-component-id="button-ai-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-ai-container text-on-ai-container border border-ai/30 hover:bg-ai/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ai transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md text-ai" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Assistant</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body: List Column + Right Detail Panel -->
+      <div class="flex-1 flex min-w-0">
+
+        <!-- Center List Column -->
+        <main class="flex-1 min-w-0 px-lg py-xl flex flex-col gap-lg">
+
+          <!-- List Header -->
+          <header class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-baseline gap-sm">
+              <h1 class="font-display text-display-lg text-light-on-surface" data-design-text-token="display-lg">Final Year Project</h1>
+              <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">6 tasks</span>
+            </div>
+
+            <!-- Sort Menu -->
+            <div class="flex items-center gap-sm">
+              <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-card border border-light-outline text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">swap_vert</span>
+                <span data-design-text-token="label-sm">Sort</span>
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Violet Inline AI Suggestion -->
+          <div id="ai-research-banner" class="rounded bg-ai-container/70 border border-ai/40 px-md py-sm flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="material-symbols-outlined text-title-md text-ai shrink-0" aria-hidden="true">auto_awesome</span>
+              <p class="font-body text-body-sm text-on-ai-container" data-design-text-token="body-sm">
+                3 of these look like research work. Create a list called Research?
+              </p>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" class="px-sm py-xs rounded-sm bg-ai text-on-ai font-label text-label-sm hover:opacity-90">
+                <span data-design-text-token="label-sm">Create list</span>
+              </button>
+              <button id="dismiss-ai-banner" type="button" class="px-sm py-xs rounded-sm text-on-ai-container hover:bg-ai/10 font-label text-label-sm">
+                <span data-design-text-token="label-sm">Dismiss</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline "Add a task" Row -->
+          <div class="flex items-center gap-sm bg-light-surface-card border border-light-outline rounded px-md py-sm focus-within:border-primary">
+            <span class="material-symbols-outlined text-body-lg text-primary shrink-0" aria-hidden="true">add</span>
+            <input type="text" placeholder="Add a task to Final Year Project..." class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+          </div>
+
+          <!-- Single List of Unfinished Tasks + Completed (Collapsed) -->
+          <div class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+
+              <!-- Task 1 (Selected for Detail Panel): Write literature survey -->
+              <article class="bg-light-surface-card border border-primary rounded px-md py-sm editorial-shadow flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" aria-label="Mark Write literature survey as done" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Write literature survey</span>
+                    <div class="flex items-center gap-sm flex-wrap font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                      <span data-design-text-token="label-sm">When Today 13:00–15:00</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="text-warning" data-design-text-token="label-sm">Due Thu</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="inline-flex items-center gap-xs" data-design-text-token="label-sm">
+                        <span class="material-symbols-outlined text-label-md" aria-hidden="true">checklist</span>
+                        <span>1/3</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-danger-container text-on-danger-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">High</span>
+                </span>
+              </article>
+
+              <!-- Task 2: Design database schema -->
+              <article class="bg-light-surface-card border border-light-outline rounded px-md py-sm hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" aria-label="Mark Design database schema as done" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Design database schema</span>
+                    <div class="flex items-center gap-sm flex-wrap font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                      <span data-design-text-token="label-sm">When Thu</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-danger-container text-on-danger-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">High</span>
+                </span>
+              </article>
+
+              <!-- Task 3: Set up FastAPI project -->
+              <article class="bg-light-surface-card border border-light-outline rounded px-md py-sm hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" aria-label="Mark Set up FastAPI project as done" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Set up FastAPI project</span>
+                    <div class="flex items-center gap-sm flex-wrap font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                      <span data-design-text-token="label-sm">When Fri</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">Medium</span>
+                </span>
+              </article>
+
+              <!-- Task 4: Prepare guide review slides -->
+              <article class="bg-light-surface-card border border-light-outline rounded px-md py-sm hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" aria-label="Mark Prepare guide review slides as done" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Prepare guide review slides</span>
+                    <div class="flex items-center gap-sm flex-wrap font-label text-label-sm text-light-on-surface-variant tabular-nums">
+                      <span data-design-text-token="label-sm">Due Mon</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">Medium</span>
+                </span>
+              </article>
+
+              <!-- Task 5: Read LangGraph docs (no priority set) -->
+              <article class="bg-light-surface-card border border-light-outline rounded px-md py-sm hover:border-light-outline-strong transition-colors duration-state-change ease-state-change flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" aria-label="Mark Read LangGraph docs as done" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary cursor-pointer">
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Read LangGraph docs</span>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Group: Completed (Collapsed) -->
+            <section aria-labelledby="group-completed" class="pt-sm border-t border-light-outline">
+              <button type="button" aria-expanded="false" class="inline-flex items-center gap-xs text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+                <span id="group-completed" class="uppercase tracking-wider" data-design-text-token="label-sm">Completed (1)</span>
+              </button>
+            </section>
+
+          </div>
+        </main>
+
+        <!-- Right Detail Panel: Write literature survey (360px) -->
+        <aside aria-label="Task details" style="width: 360px;" class="shrink-0 border-l border-light-outline bg-light-surface-card p-lg flex flex-col gap-lg">
+          <!-- Title -->
+          <div class="flex items-start justify-between gap-sm">
+            <input type="text" value="Write literature survey" aria-label="Task title" class="flex-1 min-w-0 bg-transparent border-0 p-0 font-headline text-headline-md text-light-on-surface focus:ring-0 focus:outline-none">
+            <button type="button" aria-label="Close detail panel" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-muted hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Core Fields: List, Due, When (date with optional time) -->
+          <dl class="grid grid-cols-2 gap-y-md gap-x-md items-center text-body-sm">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">List</dt>
+            <dd class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Final Year Project</dd>
+
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Due</dt>
+            <dd class="font-body text-body-sm text-warning tabular-nums" data-design-text-token="body-sm">Thu, 14 Jan · 17:00</dd>
+
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">When</dt>
+            <dd class="font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">Wed, 13 Jan · 13:00–15:00</dd>
+          </dl>
+
+          <!-- Bell "Remind me" Toggle -->
+          <div class="pt-md border-t border-light-outline flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">notifications</span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Remind me</span>
+            </div>
+            <button id="remind-me-toggle" type="button" role="switch" aria-checked="true" aria-label="Remind me" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-state-change ease-state-change focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-surface-card shadow transition duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+
+          <!-- "Add detail" Button -->
+          <div class="pt-sm border-t border-light-outline">
+            <button id="toggle-detail-btn" type="button" aria-expanded="false" aria-controls="extra-detail-fields" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm text-primary hover:bg-primary-container/60 font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add detail</span>
+            </button>
+          </div>
+
+          <!-- Expandable Detail Fields: Priority, Duration, Description, Subtasks -->
+          <div id="extra-detail-fields" hidden class="flex flex-col gap-md pt-sm border-t border-light-outline">
+            <dl class="grid grid-cols-2 gap-y-md gap-x-md items-center text-body-sm">
+              <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Priority</dt>
+              <dd>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-danger-container text-on-danger-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">flag</span>
+                  <span data-design-text-token="label-sm">High</span>
+                </span>
+              </dd>
+
+              <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Duration</dt>
+              <dd class="font-body text-body-sm text-light-on-surface tabular-nums" data-design-text-token="body-sm">2h</dd>
+            </dl>
+
+            <div class="flex flex-col gap-xs">
+              <label for="task-description" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Description</label>
+              <textarea id="task-description" rows="2" class="w-full rounded bg-light-surface border border-light-outline p-sm font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">Synthesize 6 recent papers on agentic query optimization and draft section 2.1.</textarea>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Subtasks</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">1/3</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="checkbox" checked class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-light-on-surface-variant line-through" data-design-text-token="body-sm">Collect papers</span>
+                </label>
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="checkbox" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Summarise</span>
+                </label>
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="checkbox" class="h-4 w-4 rounded-sm border-light-outline-strong text-primary focus:ring-primary">
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Format references</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var dismissBtn = document.getElementById('dismiss-ai-banner');
+      var banner = document.getElementById('ai-research-banner');
+      if (dismissBtn && banner) {
+        dismissBtn.addEventListener('click', function () {
+          banner.hidden = true;
+        });
+      }
+
+      var detailBtn = document.getElementById('toggle-detail-btn');
+      var detailFields = document.getElementById('extra-detail-fields');
+      if (detailBtn && detailFields) {
+        detailBtn.addEventListener('click', function () {
+          var isHidden = detailFields.hidden;
+          detailFields.hidden = !isHidden;
+          detailBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      var remindToggle = document.getElementById('remind-me-toggle');
+      if (remindToggle) {
+        remindToggle.addEventListener('click', function () {
+          var checked = remindToggle.getAttribute('aria-checked') === 'true';
+          remindToggle.setAttribute('aria-checked', checked ? 'false' : 'true');
+          remindToggle.classList.toggle('bg-primary', !checked);
+          remindToggle.classList.toggle('bg-light-outline-strong', checked);
+          var knob = remindToggle.querySelector('span');
+          if (knob) {
+            knob.classList.toggle('translate-x-5', !checked);
+            knob.classList.toggle('translate-x-0', checked);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

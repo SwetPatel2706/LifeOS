@@ -1,78 +1,51 @@
-import { HttpAgent } from '@ag-ui/client'
-import { CopilotChat, CopilotKitProvider, useAgent, useInterrupt } from '@copilotkit/react-core/v2'
-import { useCallback, useEffect, useState } from 'react'
-import { ApprovalCard } from './features/assistant/ApprovalCard'
-import { fetchNotes, type Note } from './lib/api'
-import { describeRunError } from './lib/runError'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { AskProvider } from '@/components/AskProvider'
+import { Toaster } from '@/components/ui/sonner'
+import { ActivityPage } from './features/activity/ActivityPage'
+import { ListsPage } from './features/shell/ListsPage'
+import { Shell } from './features/shell/Shell'
+import { EmptyNote } from './features/tasks/EmptyNote'
+import { ListPage } from './features/tasks/ListPage'
+import { Page } from './features/tasks/Page'
+import { SearchPage } from './features/tasks/SearchPage'
+import { SmartViewPage, TodayPage } from './features/tasks/SmartViewPage'
 
-// The browser talks to the FastAPI AG-UI endpoint directly, with no Node runtime in between.
-const agents = { default: new HttpAgent({ url: '/api/agent' }) }
+const client = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
-function Spike() {
-  const { agent } = useAgent()
-  const [notes, setNotes] = useState<Note[]>([])
-  const [error, setError] = useState('')
-  const [chatError, setChatError] = useState('')
-
-  const refresh = useCallback(() => {
-    fetchNotes()
-      .then((loaded) => {
-        setNotes(loaded)
-        setError('')
-      })
-      .catch((reason: Error) => setError(reason.message))
-  }, [])
-
-  useEffect(() => {
-    refresh()
-    const subscription = agent.subscribe({
-      onRunStartedEvent: () => setChatError(''),
-      onRunErrorEvent: ({ event }) => setChatError(describeRunError(event.message)),
-      onRunFailed: ({ error }) => setChatError(describeRunError(error.message)),
-      onRunFinalized: refresh,
-    })
-    return () => subscription.unsubscribe()
-  }, [agent, refresh])
-
-  useInterrupt({
-    render: ({ event, resolve }) => {
-      const value = typeof event.value === 'string' ? JSON.parse(event.value) : event.value
-      return <ApprovalCard title={value.title} onDecide={(approved) => void resolve({ approved })} />
-    },
-  })
-
+function ComingSoon({ title, phase }: { title: string; phase: number }) {
   return (
-    <main className="mx-auto flex h-dvh max-w-5xl flex-col gap-4 p-4 md:flex-row">
-      <section aria-label="Chat" className="flex min-h-0 flex-1 flex-col">
-        {chatError && (
-          <p role="alert" className="mb-2 rounded-md bg-[#FFEDEA] p-3 text-sm text-[#B42318]">
-            {chatError}
-          </p>
-        )}
-        <CopilotChat />
-      </section>
-      <section aria-label="Saved notes" className="max-h-48 overflow-auto md:max-h-none md:w-72">
-        <h1 className="mb-2 text-lg font-semibold">Saved notes</h1>
-        {error && (
-          <p role="alert" className="text-sm text-[#B42318]">
-            {error} <button type="button" onClick={refresh} className="underline">Retry</button>
-          </p>
-        )}
-        {!error && notes.length === 0 && <p className="text-sm text-[#6B6760]">No notes yet.</p>}
-        <ul className="space-y-1">
-          {notes.map((note) => (
-            <li key={note.id} className="rounded-md border border-[#E7E4DD] p-2 text-sm">{note.title}</li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    <Page title={title}>
+      <EmptyNote>{`Coming in phase ${phase}.`}</EmptyNote>
+    </Page>
   )
 }
 
 export default function App() {
   return (
-    <CopilotKitProvider selfManagedAgents={agents} enableInspector={false} showDevConsole={false}>
-      <Spike />
-    </CopilotKitProvider>
+    <QueryClientProvider client={client}>
+      <BrowserRouter>
+        <AskProvider>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<TodayPage />} />
+              <Route path="lists" element={<ListsPage />} />
+              <Route path="lists/:listId" element={<ListPage />} />
+              <Route path="upcoming" element={<SmartViewPage view="upcoming" />} />
+              <Route path="overdue" element={<SmartViewPage view="overdue" />} />
+              <Route path="completed" element={<SmartViewPage view="completed" />} />
+              <Route path="all" element={<SmartViewPage view="all" />} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="activity" element={<ActivityPage />} />
+              <Route path="calendar" element={<ComingSoon title="Calendar" phase={2} />} />
+              <Route path="assistant" element={<ComingSoon title="Assistant" phase={3} />} />
+              <Route path="settings" element={<ComingSoon title="Settings" phase={5} />} />
+              <Route path="*" element={<Page title="Not found"><EmptyNote>There is nothing here.</EmptyNote></Page>} />
+            </Route>
+          </Routes>
+        </AskProvider>
+      </BrowserRouter>
+      <Toaster position="bottom-center" mobileOffset={{ bottom: 72 }} />
+    </QueryClientProvider>
   )
 }

@@ -1,33 +1,26 @@
 from contextlib import asynccontextmanager
 
-from ag_ui_langgraph import LangGraphAgent, add_langgraph_fastapi_endpoint
-from fastapi import FastAPI
-from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.agent.graph.spike import build_agent
-from app.api.spike import router
+from app.api import activity, lists, meta, tasks
 from app.config import get_settings
-from app.models.base import Base
+from app.db import migrate
+from app.errors import DomainError
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = get_settings()
-    engine = create_engine(settings.database_url, pool_pre_ping=True)
-    Base.metadata.create_all(engine)
-    app.state.sessions = sessionmaker(engine, expire_on_commit=False)
-    async with AsyncPostgresSaver.from_conn_string(settings.checkpoint_url) as checkpointer:
-        await checkpointer.setup()
-        graph = build_agent(settings, app.state.sessions, checkpointer)
-        # Registered here because the checkpointer needs a running event loop.
-        add_langgraph_fastapi_endpoint(
-            app, LangGraphAgent(name="default", graph=graph), "/api/agent"
-        )
-        yield
-    engine.dispose()
+    migrate(get_settings().database_url)
+    yield
 
 
 app = FastAPI(title="LifeOS", lifespan=lifespan)
-app.include_router(router)
+for module in (meta, lists, tasks, activity):
+    app.include_router(module.router)
+
+
+@app.exception_handler(DomainError)
+def domain_error(request: Request, error: DomainError) -> JSONResponse:
+    body = {"code": error.code, "message": error.message, **error.details}
+    return JSONResponse(body, status_code=error.status)

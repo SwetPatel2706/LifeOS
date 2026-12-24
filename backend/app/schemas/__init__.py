@@ -1,0 +1,127 @@
+from datetime import date, datetime, time
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+ListName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Priority = Literal["none", "low", "medium", "high"]
+Status = Literal["todo", "done"]
+Duration = Annotated[int, Field(ge=1, le=1440)]
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ListIn(Input):
+    name: ListName
+
+
+class TaskIn(Input):
+    title: Title
+    list_id: int | None = None
+    parent_id: int | None = None
+    description: str = ""
+    priority: Priority = "none"
+    due_date: date | None = None
+    due_time: time | None = None
+    planned_date: date | None = None
+    start_time: time | None = None
+    duration_min: Duration | None = None
+
+
+class TaskPatch(Input):
+    """Only the fields that are sent are changed. Sending null clears an optional field."""
+
+    title: Title | None = None
+    list_id: int | None = None
+    description: str | None = None
+    priority: Priority | None = None
+    status: Status | None = None
+    due_date: date | None = None
+    due_time: time | None = None
+    planned_date: date | None = None
+    start_time: time | None = None
+    duration_min: Duration | None = None
+    complete_subtasks: bool | None = None
+
+    @field_validator("title", "list_id", "description", "priority", "status")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("cannot be empty")
+        return value
+
+
+class Written(BaseModel):
+    """The result of a write. `change_set_id` is what Undo needs."""
+
+    id: int
+    change_set_id: int | None
+
+
+class ListOut(BaseModel):
+    id: int
+    name: str
+    is_inbox: bool
+    open_count: int
+    total_count: int
+
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    list_id: int
+    parent_id: int | None
+    title: str
+    description: str
+    status: Status
+    priority: Priority
+    due_date: date | None
+    due_time: time | None
+    planned_date: date | None
+    start_time: time | None
+    duration_min: int | None
+    completed_at: datetime | None
+    overdue: bool = False
+    parent_title: str | None = None
+    subtasks_done: int = 0
+    subtasks_total: int = 0
+
+
+class TaskDetail(TaskOut):
+    subtasks: list[TaskOut]
+
+
+class FieldChange(BaseModel):
+    field: str
+    before: str | int | None
+    after: str | int | None
+
+
+class ActivityItem(BaseModel):
+    entity_type: Literal["list", "task"]
+    entity_id: int
+    label: str
+    fields: list[FieldChange]
+
+
+class ActivityEntry(BaseModel):
+    id: int
+    actor: Literal["user", "ai"]
+    summary: str
+    created_at: datetime
+    undone_at: datetime | None
+    items: list[ActivityItem]
+
+
+class UndoIn(Input):
+    force: bool = False
+
+
+class Meta(BaseModel):
+    timezone: str
+    today: date
+    counts: dict[str, int]
