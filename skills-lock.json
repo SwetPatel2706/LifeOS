@@ -35,38 +35,10 @@
       "source": "google-gemini/gemini-skills",
       "sourceType": "github"
     },
-    "langchain-dependencies": {
+    "langchain-build-agent": {
       "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
-      "computedHash": "1fc9bea587d8ceaae2b7010770db38493029f064a0066e446a8d832d3edb81bd",
-      "skillPath": "skills/.legacy/langchain-dependencies/SKILL.md",
-      "source": "langchain-ai/langchain-skills",
-      "sourceType": "github"
-    },
-    "langchain-fundamentals": {
-      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
-      "computedHash": "148190b877c7711144687aafe4e33e51efc8fe71f94dfc9f4dab187e8101dc29",
-      "skillPath": "skills/.legacy/langchain-fundamentals/SKILL.md",
-      "source": "langchain-ai/langchain-skills",
-      "sourceType": "github"
-    },
-    "langgraph-fundamentals": {
-      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
-      "computedHash": "96685d0e58c75ad2be40981e298218ef773b49f6359936d9e8e36be3fe5a6e9d",
-      "skillPath": "skills/.legacy/langgraph-fundamentals/SKILL.md",
-      "source": "langchain-ai/langchain-skills",
-      "sourceType": "github"
-    },
-    "langgraph-human-in-the-loop": {
-      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
-      "computedHash": "670d4ec660b3283bded446f8180a50f7820f10fb4e78ad57bfc0ecd79b027e32",
-      "skillPath": "skills/.legacy/langgraph-human-in-the-loop/SKILL.md",
-      "source": "langchain-ai/langchain-skills",
-      "sourceType": "github"
-    },
-    "langgraph-persistence": {
-      "commit": "87f84f40e7d7954720e1fa7658054e7c3f8afd0f",
-      "computedHash": "92a060abd9119241fca2ebb175cbd32abd4a2a8e194a140e9814ad109a79a584",
-      "skillPath": "skills/.legacy/langgraph-persistence/SKILL.md",
+      "computedHash": "478cafe1002876cce96db7151995b923131177501e3cfcb38f1f11754521eee1",
+      "skillPath": "skills/langchain-build-agent/SKILL.md",
       "source": "langchain-ai/langchain-skills",
       "sourceType": "github"
     },
