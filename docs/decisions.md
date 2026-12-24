@@ -14,13 +14,18 @@
 | 2026-12-24 | Colima provides the Docker engine. PostgreSQL 18. | No container engine was installed. |
 | 2026-12-24 | `@ag-ui/client` pinned to 1.0.5, not the latest. | Must match the copy CopilotKit 1.93.1 depends on. |
 | 2026-12-24 | shadcn/ui (4.24.1 current) is set up in phase 1 with the design tokens. FullCalendar is checked in phase 2. | Not needed for the trial. |
+| 2026-12-24 | Use free-tier models and limits only. | Owner's budget. |
+| 2026-12-24 | Default `gemini-3.5-flash-lite`, fallback `gemini-3.1-flash-lite` (replaces `gemini-helium` as default). | Both list a free tier; lite models are assumed to have the more generous limits (not verified). |
+| 2026-12-24 | Local models are connected later. Phase 0 was verified once with Ollama `qwen3.5:4b`, loaded temporarily. | Gemini refused the current key's project. |
+| 2026-12-24 | Phase 0 closed, with the Gemini check carried into the next phase. | Approval flow proven with a real model. |
+| 2026-12-24 | A failed model run shows a message in the chat. | It failed silently before. |
 
 ## Open
 
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
 - Local fallback model.
-- Confirm the Gemini models with a real key (phase 0 is not closed until then).
+- Gemini key: `403 The Gemini API free tier is not available for this project`. Needs a key from a project with a free tier, then one trial run.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
 

@@ -3,6 +3,7 @@ import { CopilotChat, CopilotKitProvider, useAgent, useInterrupt } from '@copilo
 import { useCallback, useEffect, useState } from 'react'
 import { ApprovalCard } from './features/assistant/ApprovalCard'
 import { fetchNotes, type Note } from './lib/api'
+import { describeRunError } from './lib/runError'
 
 // The browser talks to the FastAPI AG-UI endpoint directly, with no Node runtime in between.
 const agents = { default: new HttpAgent({ url: '/api/agent' }) }
@@ -11,6 +12,7 @@ function Spike() {
   const { agent } = useAgent()
   const [notes, setNotes] = useState<Note[]>([])
   const [error, setError] = useState('')
+  const [chatError, setChatError] = useState('')
 
   const refresh = useCallback(() => {
     fetchNotes()
@@ -23,7 +25,12 @@ function Spike() {
 
   useEffect(() => {
     refresh()
-    const subscription = agent.subscribe({ onRunFinalized: refresh })
+    const subscription = agent.subscribe({
+      onRunStartedEvent: () => setChatError(''),
+      onRunErrorEvent: ({ event }) => setChatError(describeRunError(event.message)),
+      onRunFailed: ({ error }) => setChatError(describeRunError(error.message)),
+      onRunFinalized: refresh,
+    })
     return () => subscription.unsubscribe()
   }, [agent, refresh])
 
@@ -36,7 +43,12 @@ function Spike() {
 
   return (
     <main className="mx-auto flex h-dvh max-w-5xl flex-col gap-4 p-4 md:flex-row">
-      <section aria-label="Chat" className="min-h-0 flex-1">
+      <section aria-label="Chat" className="flex min-h-0 flex-1 flex-col">
+        {chatError && (
+          <p role="alert" className="mb-2 rounded-md bg-[#FFEDEA] p-3 text-sm text-[#B42318]">
+            {chatError}
+          </p>
+        )}
         <CopilotChat />
       </section>
       <section aria-label="Saved notes" className="max-h-48 overflow-auto md:max-h-none md:w-72">

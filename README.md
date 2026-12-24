@@ -2,7 +2,7 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phase 0 (setup and approval trial). The only feature is a chat that saves a note after you approve it.
+Status: phase 0 (setup and approval trial) complete; phase 1 (tasks and lists) is next. The only feature is a chat that saves a note after you approve it.
 
 ## Requirements
 

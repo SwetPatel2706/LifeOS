@@ -9,7 +9,7 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://lifeos:lifeos@127.0.0.1:5432/lifeos"
-    model: str = "google_genai:gemini-helium"
+    model: str = "google_genai:gemini-3.5-flash-lite"
     fallback_model: str = ""
     fallback_api_key: str = ""
 
