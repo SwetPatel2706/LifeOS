@@ -28,3 +28,15 @@ export const useCalendar = (start: string, end: string) =>
 
 export const useActivity = (actor?: 'user' | 'ai') =>
   useQuery({ queryKey: ['activity', actor ?? 'all'], queryFn: () => api.activity(actor) })
+
+export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: api.chats })
+
+/** Only the title, from the same data as the task panel. */
+export const useTaskTitle = (id: number | null) =>
+  useQuery({
+    queryKey: ['task', id],
+    queryFn: () => api.task(id!),
+    enabled: id !== null,
+    retry: false,
+    select: (task) => task.title,
+  }).data

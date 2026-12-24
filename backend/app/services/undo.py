@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import Conflict, NotFound
-from app.models import ChangeSet, Event, Task, TaskList
+from app.models import ChangeSet, Event, Reminder, Task, TaskList
 from app.services import lists
 from app.services.changes import ENTITIES, Entity, now, restore, snapshot
 
@@ -37,7 +37,7 @@ def _newer_changes(session: Session, change_set: ChangeSet) -> list[str]:
 
 def _has_new_members(session: Session, entity: Entity, created: set) -> bool:
     """Whether a created list or task has since gained tasks that undoing would affect."""
-    if isinstance(entity, Event):
+    if isinstance(entity, Event | Reminder):
         return False
     column = Task.parent_id if isinstance(entity, Task) else Task.list_id
     query = select(Task.id).where(column == entity.id, Task.deleted_at.is_(None))
@@ -76,7 +76,7 @@ def _repair(session: Session, touched: list[Entity]) -> None:
     """Keep the rules true when undo overrides newer changes."""
     inbox_id = lists.inbox(session).id
     for entity in touched:
-        if isinstance(entity, Event):
+        if isinstance(entity, Event | Reminder):
             continue
         if isinstance(entity, TaskList):
             if entity.deleted_at is not None:

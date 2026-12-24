@@ -1,3 +1,5 @@
+import type { Interrupt, Message } from '@ag-ui/client'
+
 export type Priority = 'none' | 'low' | 'medium' | 'high'
 
 export type Task = {
@@ -62,11 +64,20 @@ export type Activity = {
   created_at: string
   undone_at: string | null
   items: {
-    entity_type: 'list' | 'task' | 'event'
+    entity_type: 'list' | 'task' | 'event' | 'reminder'
     entity_id: number
     label: string
     fields: { field: string; before: string | number | null; after: string | number | null }[]
   }[]
+}
+
+export type Chat = { id: string; title: string; updated_at: string }
+export type ChatDetail = {
+  id: string
+  title: string
+  messages: Message[]
+  /** The question or approval that is still open. */
+  interrupts: Interrupt[]
 }
 
 export type CalendarEvent = {
@@ -134,6 +145,9 @@ export const api = {
   task: (id: number) => request<TaskDetail>('GET', `/tasks/${id}`),
   activity: (actor?: 'user' | 'ai') =>
     request<Activity[]>('GET', actor ? `/activity?actor=${actor}` : '/activity'),
+
+  chats: () => request<Chat[]>('GET', '/assistant/conversations'),
+  chat: (id: string) => request<ChatDetail>('GET', `/assistant/conversations/${id}`),
 
   calendar: (start: string, end: string) =>
     request<Calendar>('GET', `/calendar?${new URLSearchParams({ start, end })}`),

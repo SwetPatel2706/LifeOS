@@ -1,5 +1,6 @@
 from datetime import date, datetime, time
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -160,7 +161,7 @@ class FieldChange(BaseModel):
 
 
 class ActivityItem(BaseModel):
-    entity_type: Literal["list", "task", "event"]
+    entity_type: Literal["list", "task", "event", "reminder"]
     entity_id: int
     label: str
     fields: list[FieldChange]
@@ -186,3 +187,11 @@ class Meta(BaseModel):
     working_days: list[int]
     work_start: time
     work_end: time
+
+
+class ConversationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    title: str
+    updated_at: datetime

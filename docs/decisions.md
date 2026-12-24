@@ -39,19 +39,34 @@
 | 2026-12-24 | The unscheduled column holds unfinished main tasks without a start time. Subtasks can be timed from their own panel. Below 1200px it opens as a sheet, and each task has a Schedule button. | Keeps the column short, and gives every drag a tap alternative. |
 | 2026-12-24 | `plan` orders by overdue, deadline, priority, then shortest first. A task is at risk when it ends after its deadline or finds no place before it. It has no button until phase 4. | Plan section 8; Plan my day belongs to phase 4. |
 | 2026-12-24 | Phone and laptop browser tests run side by side on their own ports and databases. | Half the waiting time. |
+| 2026-12-24 | Phase 3 runs on local Ollama models: `qwen3.5:9b`, then `qwen3.5:4b`. Gemini returns by changing `.env`. | The Gemini key is still refused (403, no free tier for its project). The 9b model did best of four in a small trial. |
+| 2026-12-24 | CopilotKit is removed. The chat is our own React UI on the open `@ag-ui/client`, and the backend sends AG-UI events itself. Replaces "Keep CopilotKit". | It warns that `selfManagedAgents` needs a paid licence key in production, and the custom cards used nothing else from it. The `npm audit` warnings went with it. |
+| 2026-12-24 | The client may only send a new message, an answer to the open question, or a retry. The server ignores all other fields. | Nobody can insert tool calls or skip the approval step. |
+| 2026-12-24 | Approvals run between the model and the tools: one step decides and saves the decision, the next pauses. Replaces `interrupt()` inside each tool. | No tool call can avoid it, one card covers all changes, and a rejected change stays rejected if the data changed meanwhile. |
+| 2026-12-24 | The limit of two edits is counted over the whole request, including subtasks completed along with a task. | One change at a time would get around it. |
+| 2026-12-24 | Moving, retiming or unscheduling something on the calendar needs approval; giving an untimed task its first time does not. Other edits of calendar items count as normal edits. | Owner approved the first part; the plan was silent on the rest. |
+| 2026-12-24 | New lists always need approval. An answer in writing to an approval rejects the whole request and is sent as a new message. | Plan section 7; nothing runs that the user is still discussing. |
+| 2026-12-24 | Reminders are saved in phase 3 by the assistant. The bell, the pop-ups and snooze stay in phase 5. An item has one pending reminder; without a time it is at the start of working hours. | Owner's choice. |
+| 2026-12-24 | `ask_every_change` is enforced in the backend; its switch arrives with the Settings screen. | Owner approved. |
+| 2026-12-24 | Chat messages live only in the LangGraph checkpointer, under the conversation's id. There is no `message` table. | One copy cannot disagree with another. |
+| 2026-12-24 | The model sees the last 8 requests of a chat. | Local models have a short context. |
+| 2026-12-24 | Look-ups are shown as a card only when the request changed nothing. | They are often just a step on the way to a change. |
+| 2026-12-24 | A stopped or failed request is dropped when the user writes something new. "Try again" continues it instead. | The model otherwise did the stopped request together with the next one. |
+| 2026-12-24 | Phase 3 closed: 26 of 26 commands in `evals/commands.jsonl` passed on `qwen3.5:9b`, with no approval violations. | The prompt was tuned on these same commands, so phase 6 needs new ones. Replies took about 7 to 25 s on the owner's Mac. |
 
 ## Open
 
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
-- Local fallback model.
-- Gemini key: `403 The Gemini API free tier is not available for this project`. Rechecked 2026-12-24 at the start of phase 1 with both configured models: same 403. Google decides free-tier eligibility per project, so a new key in the same project will not help. Needed before phase 3; Ollama `qwen3.5:4b` is the fallback plan.
-- CopilotKit's dependencies have `npm audit` warnings. Recheck when phase 3 uses it again.
+- Gemini key: still `403 The Gemini API free tier is not available for this project` on 2026-12-24 (start of phase 3). Google decides this per project, so a new key in the same project will not help. Not blocking: local models are used.
+- Renaming and deleting chats is in the Stitch design but not in the plan. Not built.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
+
+Phase 3 added langchain-ollama 1.2.0 and ag-ui-protocol 1.0.0, and removed CopilotKit and ag-ui-langgraph.
 
 Phase 2 added FullCalendar 7.2.0 and temporal-polyfill, which it requires.
 
 Phase 1 added Alembic, TanStack Query 5, React Router 8, shadcn 4.24.1, radix-ui 1.9, Playwright.
 
-Python 3.13, FastAPI 0.168.4, SQLAlchemy 2.1.10, LangChain 1.7.1, LangGraph 1.3.6, langchain-google-genai 4.6.1, ag-ui-langgraph 0.2.0, CopilotKit react-core 1.93.1, React 19.3, Vite 8, TypeScript 7.1, Tailwind 4.3.5.
+Python 3.13, FastAPI 0.168.4, SQLAlchemy 2.1.10, LangChain 1.7.1, LangGraph 1.3.6, langchain-google-genai 4.6.1, @ag-ui/client 1.0.5, React 19.3, Vite 8, TypeScript 7.1, Tailwind 4.3.5.

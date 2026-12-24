@@ -5,10 +5,15 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Change, ChangeSet, Event, Task, TaskList
+from app.models import Change, ChangeSet, Event, Reminder, Task, TaskList
 
-Entity = Task | TaskList | Event
-ENTITIES: dict[str, type[Entity]] = {"task": Task, "list": TaskList, "event": Event}
+Entity = Task | TaskList | Event | Reminder
+ENTITIES: dict[str, type[Entity]] = {
+    "task": Task,
+    "list": TaskList,
+    "event": Event,
+    "reminder": Reminder,
+}
 
 
 def now() -> datetime:

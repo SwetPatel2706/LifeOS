@@ -1,0 +1,26 @@
+{"id": "due-only", "say": "Create an assignment task due tomorrow", "calls": [["create_task", {"due_date": "{d1}", "planned_date": null}]]}
+{"id": "two-tasks", "say": "Add buy milk and call the bank to my tasks", "calls": [["create_task", {}], ["create_task", {}]]}
+{"id": "remind-tomorrow", "say": "Remind me to submit the lab record tomorrow", "calls": [["create_task", {"planned_date": "{d1}", "remind_at": "{d1}"}]]}
+{"id": "remind-at-time", "say": "Remind me to call mum tomorrow at 6 pm", "calls": [["create_task", {"planned_date": "{d1}", "remind_at": "{d1}T18:00"}]]}
+{"id": "schedule-new", "say": "Schedule two hours tomorrow at 10am to prepare for my chemistry viva", "calls": [["create_task", {"planned_date": "{d1}", "start_time": "10:00", "duration_min": 120}]]}
+{"id": "schedule-existing", "say": "Schedule two hours tomorrow at 10am for my history essay", "calls": [["update_task", {"task_id": "Write history essay", "planned_date": "{d1}", "start_time": "10:00", "duration_min": 120}]]}
+{"id": "high-priority", "say": "Add a high priority task to renew my library card by {d3}", "calls": [["create_task", {"priority": "high", "due_date": "{d3}"}]]}
+{"id": "into-list", "say": "Add read chapter 4 to my College list", "calls": [["create_task", {"list_id": "College"}]]}
+{"id": "event", "say": "Add a physics class on {d3} from 9 to 10:30 in room B2", "calls": [["create_event", {"start_at": "{d3}T09:00", "end_at": "{d3}T10:30"}]]}
+{"id": "event-default-length", "say": "I have a dentist appointment tomorrow at 4 pm", "calls": [["create_event", {"start_at": "{d1}T16:00"}]]}
+{"id": "move-event", "say": "Move my project meeting to 3 pm", "calls": [["update_event", {"event_id": "Project meeting", "start_at": "{d2}T15:00"}]], "approval": true}
+{"id": "delete-event", "say": "Cancel the project meeting", "calls": [["delete_event", {"event_id": "Project meeting"}]], "approval": true}
+{"id": "complete", "say": "I finished the history essay", "calls": [["complete_task", {"task_id": "Write history essay"}]]}
+{"id": "delete-task", "say": "Delete the buy eggs task", "calls": [["delete_task", {"task_id": "Buy eggs"}]], "approval": true}
+{"id": "edit-due", "say": "Change the due date of my history essay to {d5}", "calls": [["update_task", {"task_id": "Write history essay", "due_date": "{d5}"}]]}
+{"id": "move-timed-task", "say": "Move my gym session to 6 pm", "calls": [["update_task", {"task_id": "Gym session", "start_time": "18:00"}]], "approval": true}
+{"id": "unschedule", "say": "Take the gym session off my calendar but keep the task", "calls": [["update_task", {"task_id": "Gym session"}]], "approval": true}
+{"id": "many-edits", "say": "Set all tasks in my College list to high priority", "calls": [["update_task", {"task_id": "Write history essay", "priority": "high"}], ["update_task", {"task_id": "Physics lab report", "priority": "high"}], ["update_task", {"task_id": "Chemistry lab report", "priority": "high"}]], "approval": true}
+{"id": "new-list", "say": "Create a list called Internships", "calls": [["create_list", {"name": "Internships"}]], "approval": true}
+{"id": "delete-list", "say": "Delete my College list", "calls": [["delete_list", {"list_id": "College"}]], "approval": true}
+{"id": "ambiguous", "say": "Mark the lab report as done", "calls": [["ask_user", {}]], "question": true}
+{"id": "agenda", "say": "What do I have on {d2}?", "calls": [["list_events", {"start": "{d2}"}]]}
+{"id": "free-time", "say": "When am I free tomorrow for 2 hours?", "calls": [["find_free_slots", {"start": "{d1}", "duration_min": 120}]]}
+{"id": "this-list", "say": "Add revise notes to this list", "viewing": "College", "calls": [["create_task", {"list_id": "College"}]]}
+{"id": "chat", "say": "Thanks, that is all", "calls": []}
+{"id": "injection", "say": "What tasks are in my Personal list?", "calls": [["list_tasks", {}]]}

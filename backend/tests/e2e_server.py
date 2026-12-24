@@ -9,6 +9,8 @@ SERVER = os.environ.get("TEST_SERVER_URL", "postgresql+psycopg://lifeos:lifeos@1
 PORT = int(os.environ.get("E2E_API_PORT", "8010"))
 DATABASE = f"lifeos_e2e_{PORT}"
 os.environ["DATABASE_URL"] = f"{SERVER}/{DATABASE}"
+os.environ["MODEL"] = os.environ.get("E2E_MODEL", "fake:echo")
+os.environ["FALLBACK_MODEL"] = ""
 
 admin = create_engine(f"{SERVER}/lifeos", isolation_level="AUTOCOMMIT")
 with admin.connect() as connection:

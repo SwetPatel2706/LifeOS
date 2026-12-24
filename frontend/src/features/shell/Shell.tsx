@@ -15,19 +15,32 @@ import {
   SunIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useLists, useMeta } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
 import { cn } from '@/lib/utils'
+import { AssistantPanelProvider } from '../assistant/AssistantPanelProvider'
+import { useAssistantPanel } from '../assistant/panel'
 import { ListNameDialog } from '../tasks/ListNameDialog'
 import { TaskDetailPanel } from '../tasks/TaskDetailPanel'
 import { useOpenTask } from '../tasks/useOpenTask'
 
+const AssistantPanel = lazy(() => import('../assistant/AssistantPanel'))
+
 export function Shell() {
+  return (
+    <AssistantPanelProvider>
+      <Layout />
+    </AssistantPanelProvider>
+  )
+}
+
+function Layout() {
   const { openId } = useOpenTask()
+  const assistant = useAssistantPanel()
   return (
     <div className="flex h-dvh overflow-hidden">
       <Sidebar />
@@ -37,7 +50,16 @@ export function Shell() {
           <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
             <Outlet />
           </main>
-          {openId !== null && <TaskDetailPanel key={openId} id={openId} />}
+          {/* One right panel at a time: closing the task goes back to the assistant. */}
+          {openId !== null ? (
+            <TaskDetailPanel key={openId} id={openId} />
+          ) : (
+            assistant.open && (
+              <Suspense fallback={null}>
+                <AssistantPanel />
+              </Suspense>
+            )
+          )}
         </div>
         <BottomNav />
       </div>
@@ -131,6 +153,8 @@ function Sidebar() {
 function TopBar() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const { pathname } = useLocation()
+  const assistant = useAssistantPanel()
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -139,8 +163,8 @@ function TopBar() {
   }
 
   return (
-    <header className="border-b px-4 py-2 md:px-6">
-      <form role="search" onSubmit={search} className="relative max-w-md">
+    <header className="flex items-center justify-between gap-4 border-b px-4 py-2 md:px-6">
+      <form role="search" onSubmit={search} className="relative max-w-md flex-1">
         <SearchIcon
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -155,6 +179,19 @@ function TopBar() {
           className="bg-card pl-9"
         />
       </form>
+      {pathname !== '/assistant' && (
+        <Button
+          variant="outline"
+          aria-expanded={assistant.open}
+          aria-keyshortcuts="Control+K"
+          title="Assistant (Ctrl+K)"
+          onClick={assistant.open ? assistant.close : assistant.show}
+          className="border-ai bg-ai-container"
+        >
+          <SparklesIcon data-icon="inline-start" className="text-ai" />
+          <span className="max-md:sr-only">Assistant</span>
+        </Button>
+      )}
     </header>
   )
 }

@@ -1,6 +1,6 @@
 import type { Activity } from '@/lib/api'
 
-type Field = Activity['items'][number]['fields'][number]
+export type Field = Activity['items'][number]['fields'][number]
 
 const names: Record<string, string> = {
   title: 'Title',
@@ -17,6 +17,7 @@ const names: Record<string, string> = {
   end_at: 'Ends',
   location: 'Location',
   description: 'Description',
+  remind_at: 'Reminder',
 }
 
 const words: Record<string, string> = { todo: 'To do', done: 'Done' }
@@ -30,6 +31,8 @@ function show(field: string, value: Field['before']) {
   return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }
 
-export function describeField({ field, before, after }: Field) {
+/** `isNew` leaves out the old value, for something that does not exist yet. */
+export function describeField({ field, before, after }: Field, isNew = false) {
+  if (isNew) return `${names[field] ?? field}: ${show(field, after)}`
   return `${names[field] ?? field}: ${show(field, before)} → ${show(field, after)}`
 }

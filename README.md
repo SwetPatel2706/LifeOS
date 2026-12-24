@@ -2,16 +2,17 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phases 1 (tasks and lists) and 2 (calendar) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, and overlap warnings. The assistant (phase 3) is not built yet, so no model key is needed.
+Status: phases 1 (tasks and lists), 2 (calendar) and 3 (assistant) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, overlap warnings, and an assistant that acts on all of these and asks before significant changes. Reminders are saved but not shown yet (phase 5).
 
 ## Requirements
 
-Node 25, [uv](https://docs.astral.sh/uv/) and a Docker engine with Compose (on macOS: `colima start`).
+[Ollama](https://ollama.com) for the assistant, Node 25, [uv](https://docs.astral.sh/uv/) and a Docker engine with Compose (on macOS: `colima start`).
 
 ## Run
 
 ```bash
-cp .env.example .env    # model keys are not used until phase 3
+cp .env.example .env
+ollama pull qwen3.5:9b && ollama pull qwen3.5:4b    # about 10 GB
 docker compose up -d --wait
 ```
 
@@ -24,6 +25,8 @@ cd frontend && npm install && npm run dev
 ```
 
 Open http://localhost:5173. The API creates and updates the database tables when it starts.
+
+Everything except the assistant works without a model. `.env.example` shows how to use Gemini instead.
 
 There is no sign-in, so keep it on your own machine. To try the phone layout, use your browser's device toolbar.
 
@@ -41,6 +44,12 @@ Browser tests at phone and laptop widths. They need Google Chrome and free ports
 
 ```bash
 cd frontend && npm run e2e
+```
+
+The assistant against the real model, in its own database (a few minutes). Add `--only id,id` for some cases, `--delay 10` for a rate-limited model:
+
+```bash
+cd backend && uv run python ../evals/run.py
 ```
 
 The tests need the database container running. They use their own databases and leave yours alone.

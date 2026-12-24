@@ -18,6 +18,7 @@ import {
 import { useCalendar, useMeta } from '@/lib/queries'
 import { useActions } from '@/lib/useActions'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useAssistantPanel } from '../assistant/panel'
 import { useOpenTask } from '../tasks/useOpenTask'
 import { toBlocks, type Block } from './blocks'
 import { CalendarGrid } from './CalendarGrid'
@@ -43,6 +44,7 @@ function CalendarView({ meta }: { meta: Meta }) {
   const query = useCalendar(start, end)
   const actions = useActions()
   const { openId, open } = useOpenTask()
+  const assistantOpen = useAssistantPanel().open
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [scheduling, setScheduling] = useState<Task | null>(null)
   const [listOpen, setListOpen] = useState(false)
@@ -183,7 +185,7 @@ function CalendarView({ meta }: { meta: Meta }) {
       </div>
 
       {/* Only one panel sits on the right at a time. */}
-      {wide && openId === null && (
+      {wide && openId === null && !assistantOpen && (
         <aside aria-label="Unscheduled" className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto">
           <h2 className="font-heading text-xl">Unscheduled tasks</h2>
           <p className="text-xs text-muted-foreground">Drag onto the grid to schedule.</p>

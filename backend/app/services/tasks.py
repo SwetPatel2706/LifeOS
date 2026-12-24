@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import Conflict, DomainError, NotFound
-from app.models import Task
+from app.models import Reminder, Task
 from app.services import clock, lists
 from app.services.changes import Writer, now
 
@@ -117,7 +117,14 @@ def _check_times(values: dict[str, Any], task: Task | None) -> None:
             values[clock_time] = None
 
 
-def create(session: Session, values: dict[str, Any], actor: str = "user") -> tuple[int, int | None]:
+def create(
+    session: Session,
+    values: dict[str, Any],
+    actor: str = "user",
+    *,
+    remind_at: datetime | None = None,
+) -> tuple[int, int | None]:
+    """`remind_at` is a wall-clock time. The reminder is part of the same change."""
     values = dict(values)
     parent_id = values.get("parent_id")
     if parent_id is not None:
@@ -133,6 +140,9 @@ def create(session: Session, values: dict[str, Any], actor: str = "user") -> tup
     writer = Writer(session, actor)
     task = Task(**values)
     writer.create(task)
+    if remind_at is not None:
+        moment = clock.to_utc(session, remind_at)
+        writer.create(Reminder(task_id=task.id, title=task.title, remind_at=moment))
     kind = "subtask" if parent_id is not None else "task"
     return task.id, writer.commit(f'Added {kind} "{task.title}"')
 

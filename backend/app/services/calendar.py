@@ -84,13 +84,28 @@ def busy(session: Session, start: datetime, end: datetime) -> list[Block]:
 def conflicts(session: Session, kind: Kind, item_id: int) -> list[tuple[Block, int]]:
     """What overlaps this item, and by how many minutes."""
     item = block(session, kind, item_id)
-    if item is None:
-        return []
+    return overlaps(session, item.slot, (kind, item_id)) if item else []
+
+
+def overlaps(
+    session: Session, slot: Slot, ignore: tuple[Kind, int] | None = None
+) -> list[tuple[Block, int]]:
+    """What is already in this slot, and by how many minutes."""
     return [
-        (other, int(overlap(item.slot, other.slot).total_seconds() // 60))
-        for other in busy(session, item.slot.start, item.slot.end)
-        if (other.kind, other.id) != (kind, item_id)
+        (other, int(overlap(slot, other.slot).total_seconds() // 60))
+        for other in busy(session, slot.start, slot.end)
+        if (other.kind, other.id) != ignore
     ]
+
+
+def free_slots(session: Session, start: date, end: date, minutes: int) -> list[Slot]:
+    """Free working time from `start` to `end`, both included, but never in the past."""
+    first, last = day_range(start, end + timedelta(days=1))
+    first = max(first, _next_quarter(clock.local_now(session)))
+    if last <= first:
+        return []
+    taken = [item.slot for item in busy(session, first, last)]
+    return find_free_slots(first, last, timedelta(minutes=minutes), taken, work_hours(session))
 
 
 def next_slot(session: Session, kind: Kind, item_id: int) -> Slot | None:

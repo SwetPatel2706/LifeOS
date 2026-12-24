@@ -11,7 +11,7 @@ from app.services.changes import ENTITIES
 
 SHOWN = ("title", "name", "list_id", "status", "priority", "due_date", "due_time",
          "planned_date", "start_time", "duration_min", "start_at", "end_at", "location",
-         "description")  # fmt: skip
+         "description", "remind_at")  # fmt: skip
 
 
 def recent(session: Session, actor: str | None = None, limit: int = 100) -> list[dict]:
@@ -24,7 +24,7 @@ def recent(session: Session, actor: str | None = None, limit: int = 100) -> list
     def shown(field: str, value):
         if field == "list_id":
             return list_names.get(value)
-        if field in ("start_at", "end_at"):
+        if field in ("start_at", "end_at", "remind_at"):
             return clock.to_local(session, datetime.fromisoformat(value)).isoformat()
         return value
 
