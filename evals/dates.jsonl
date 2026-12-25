@@ -1,0 +1,32 @@
+{"seed": {"lists": ["Coursework", "Hostel"], "tasks": {"Statistics problem set": {"list": "Coursework"}, "Seminar slides": {"list": "Coursework", "planned_date": "{d1}", "start_time": "17:00", "duration_min": 60}, "Laundry": {"list": "Hostel"}, "Renew library card": {"list": "Hostel", "due_date": "{d3}"}}, "events": {"Band practice": {"start_at": "{d2}T18:00", "end_at": "{d2}T19:00", "location": "Music room"}, "Mentor meeting": {"start_at": "{d4}T11:00", "end_at": "{d4}T11:30"}}}}
+{"id": "due-2", "kind": "deadline", "say": "Physics journal has to be submitted by {w2}", "calls": [["create_task", {"title": "Physics journal", "due_date": "{d2}"}]]}
+{"id": "due-3", "kind": "deadline", "say": "Add a task: mess bill, due {w3}", "calls": [["create_task", {"title": "mess bill", "due_date": "{d3}"}]]}
+{"id": "due-5", "kind": "deadline", "say": "Internship form deadline is {w5}, put it in my tasks", "calls": [["create_task", {"title": "Internship form", "due_date": "{d5}"}]]}
+{"id": "due-6", "kind": "deadline", "say": "I must return the projector by {w6}", "calls": [["create_task", {"title": "projector", "due_date": "{d6}"}]]}
+{"id": "due-number-4", "kind": "deadline", "say": "new task: pay the gym membership, due {n4}", "calls": [["create_task", {"title": "gym membership", "due_date": "{d4}"}]]}
+{"id": "due-number-7", "kind": "deadline", "say": "Hackathon registration closes on {n7}, add it as a task", "calls": [["create_task", {"title": "Hackathon registration", "due_date": "{d7}"}]]}
+{"id": "due-time", "kind": "deadline", "say": "Add a task to upload the assignment, due {w4} at 11 pm", "calls": [["create_task", {"title": "upload", "due_date": "{d4}", "due_time": "23:00"}]]}
+{"id": "event-2", "kind": "event", "say": "Chess club meeting on {w2} at 3 pm", "calls": [["create_event", {"title": "Chess club", "start_at": "{d2}T15:00"}]]}
+{"id": "event-3", "kind": "event", "say": "I have a mock test on {w3} from 9 to 11 am", "calls": [["create_event", {"title": "mock test", "start_at": "{d3}T09:00", "end_at": "{d3}T11:00"}]]}
+{"id": "event-4", "kind": "event", "say": "Viva on {w4} at 2:30 pm in room 12", "calls": [["create_event", {"title": "viva", "start_at": "{d4}T14:30"}]]}
+{"id": "event-5", "kind": "event", "say": "Doctor's appointment {w5} 10 am", "calls": [["create_event", {"title": "doctor", "start_at": "{d5}T10:00"}]]}
+{"id": "event-6", "kind": "event", "say": "put the alumni talk on my calendar, {w6} at 6 pm", "calls": [["create_event", {"title": "alumni talk", "start_at": "{d6}T18:00"}]]}
+{"id": "event-number", "kind": "event", "say": "Farewell party on {n5} at 7 pm", "calls": [["create_event", {"title": "Farewell", "start_at": "{d5}T19:00"}]]}
+{"id": "event-typo", "kind": "event", "say": "group study tomorow at 4 pm, its a meeting", "calls": [["create_event", {"title": "group study", "start_at": "{d1}T16:00"}]]}
+{"id": "move-event-5", "kind": "move", "say": "Shift band practice to {w5} at 6 pm", "calls": [["update_event", {"event_id": "Band practice", "start_at": "{d5}T18:00"}]], "approval": true}
+{"id": "move-event-6", "kind": "move", "say": "The mentor meeting is now on {w6} at 11 am", "calls": [["update_event", {"event_id": "Mentor meeting", "start_at": "{d6}T11:00"}]], "approval": true}
+{"id": "move-task-3", "kind": "move", "say": "Move the seminar slides to {w3}, still at 5 pm", "calls": [["update_task", {"task_id": "Seminar slides", "planned_date": "{d3}"}]], "approval": true}
+{"id": "schedule-4", "kind": "move", "say": "Schedule the statistics problem set for {w4} at 3 pm, two hours", "calls": [["update_task", {"task_id": "Statistics problem set", "planned_date": "{d4}", "start_time": "15:00", "duration_min": 120}]]}
+{"id": "due-change", "kind": "move", "say": "The library card is now due on {w6}", "calls": [["update_task", {"task_id": "Renew library card", "due_date": "{d6}"}]]}
+{"id": "schedule-number", "kind": "move", "say": "I'll do the laundry on {n5}", "calls": [["update_task", {"task_id": "Laundry", "planned_date": "{d5}"}]]}
+{"id": "remind-5", "kind": "reminder", "say": "Remind me on {w5} at 8 am to collect the hall ticket", "calls": [["create_task", {"title": "hall ticket", "remind_at": "{d5}T08:00"}]]}
+{"id": "remind-3", "kind": "reminder", "say": "remind me to call grandma on {w3}", "calls": [["create_task", {"title": "grandma", "remind_at": "{d3}"}]]}
+{"id": "hinglish-kal", "kind": "hinglish", "say": "kal shaam 6 baje football match hai, calendar me daal do", "calls": [["create_event", {"title": "football", "start_at": "{d1}T18:00"}]]}
+{"id": "hinglish-weekday", "kind": "hinglish", "say": "{w4} tak chemistry file jama karni hai, task banao", "calls": [["create_task", {"title": "chemistry", "due_date": "{d4}"}]]}
+{"id": "look-2", "kind": "look up", "say": "What is planned for {w2}?", "calls": [["list_events", {"start": "{d2}"}]]}
+{"id": "far-after-tomorrow", "kind": "other day", "say": "Dentist the day after tomorrow at 9 am", "calls": [["create_event", {"title": "dentist", "start_at": "{d2}T09:00"}]]}
+{"id": "far-two-days", "kind": "other day", "say": "Task: buy a gift, due in 3 days", "calls": [["create_task", {"title": "gift", "due_date": "{d3}"}]]}
+{"id": "far-day-before", "kind": "other day", "say": "Add a task to pack my bag, to be done the day before {w4}", "calls": [["create_task", {"title": "pack", "planned_date": "{d3}"}]]}
+{"id": "far-event-shift", "kind": "other day", "say": "Move the mentor meeting one day later, same time", "calls": [["update_event", {"event_id": "Mentor meeting", "start_at": "{d5}T11:00"}]], "approval": true}
+{"id": "far-two-named", "kind": "other day", "say": "Dance rehearsal on {w2} at 4 pm and the performance on {w5} at 7 pm", "calls": [["create_event", {"title": "rehearsal", "start_at": "{d2}T16:00"}], ["create_event", {"title": "performance", "start_at": "{d5}T19:00"}]]}
+{"id": "far-title", "kind": "other day", "say": "Add a task called Monday motivation post, due tomorrow", "calls": [["create_task", {"title": "Monday motivation post", "due_date": "{d1}"}]]}

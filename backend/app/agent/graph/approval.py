@@ -6,6 +6,7 @@ data changed in the meantime could turn a rejected change into one that runs.
 """
 
 import json
+from datetime import date
 from typing import Any, NotRequired
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
@@ -14,11 +15,13 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app.agent.graph.dates import correction, named_days, wrong_day
 from app.agent.tools import ACTIONS, ASK_USER
 from app.agent.tools.base import Preview, Touched, explain
 from app.db import get_engine
 from app.errors import DomainError
 from app.models import UserSettings
+from app.services import clock
 
 # Edits of existing items that run without asking, counted over one whole request.
 FREE_EDITS = 2
@@ -29,11 +32,38 @@ class ReviewState(AgentState):
     review: NotRequired[dict[str, Any] | None]
     # Existing items edited since the user's last message.
     edited: NotRequired[list[list[Any]]]
+    # Dates that went back to the model once: tool, field and value. The same again is accepted.
+    doubted: NotRequired[list[list[str]]]
 
 
 def _open_calls(messages: list[AnyMessage]) -> list[dict[str, Any]]:
     last = messages[-1] if messages else None
     return list(last.tool_calls) if isinstance(last, AIMessage) else []
+
+
+def _said(messages: list[AnyMessage]) -> str:
+    """The user's last message, and the answers they gave since."""
+    words: list[str] = []
+    for message in reversed(messages):
+        if isinstance(message, HumanMessage):
+            return "\n".join([message.text, *words])
+        if isinstance(message, ToolMessage) and message.name == ASK_USER:
+            words.append(message.text)
+    return "\n".join(words)
+
+
+def _doubts(
+    calls: list[dict[str, Any]], named: dict[date, str], before: list[list[str]]
+) -> tuple[dict[str, str], list[list[str]]]:
+    """Calls with a day the user did not name, by call id, and what to accept from now on."""
+    errors: dict[str, str] = {}
+    doubted = list(before)
+    for call in calls:
+        found = wrong_day(call["args"], named)
+        if found and [call["name"], *found] not in before:
+            errors[call["id"]] = correction(*found, named)
+            doubted.append([call["name"], *found])
+    return errors, doubted
 
 
 def _problem(error: ValidationError) -> str:
@@ -82,7 +112,7 @@ class Review(AgentMiddleware):
     state_schema = ReviewState
 
     def before_agent(self, state: ReviewState, runtime: Any) -> dict[str, Any]:
-        return {"review": None, "edited": []}
+        return {"review": None, "edited": [], "doubted": []}
 
     def after_model(self, state: ReviewState, runtime: Any) -> dict[str, Any] | None:
         calls = _open_calls(state["messages"])
@@ -90,7 +120,10 @@ class Review(AgentMiddleware):
             return {"review": None}
         edited = {(kind, item_id) for kind, item_id in state.get("edited") or []}
         with Session(get_engine()) as session:
-            to_approve, refused, touched = review(session, calls, edited)
+            named = named_days(_said(state["messages"]), clock.local_now(session).date())
+            doubts, doubted = _doubts(calls, named, state.get("doubted") or [])
+            sure = [call for call in calls if call["id"] not in doubts]
+            to_approve, refused, touched = review(session, sure, edited)
         items = {
             call_id: {
                 "verb": preview.verb,
@@ -103,7 +136,8 @@ class Review(AgentMiddleware):
             for call_id, preview in to_approve.items()
         }
         return {
-            "review": {"items": items, "refused": refused},
+            "review": {"items": items, "refused": refused | doubts},
+            "doubted": doubted,
             "edited": sorted([kind, item_id] for kind, item_id in touched),
         }
 
@@ -144,5 +178,10 @@ class Approve(AgentMiddleware):
             if text or call["id"] in found["items"]:
                 answers.append(_answer(call, {"rejected": note}))
         if text:
-            return {"messages": [*answers, HumanMessage(text)], "review": None, "edited": []}
+            return {
+                "messages": [*answers, HumanMessage(text)],
+                "review": None,
+                "edited": [],
+                "doubted": [],
+            }
         return {"messages": answers}

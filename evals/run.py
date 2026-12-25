@@ -33,7 +33,7 @@ parser.add_argument("--only", default="")
 parser.add_argument("--delay", type=float, default=0, help="seconds between cases, for rate limits")
 parser.add_argument("--model", default="")
 parser.add_argument("--part", default="1/1", help="for example 1/2: every second case")
-parser.add_argument("--set", default="commands", choices=["commands", "heldout"])
+parser.add_argument("--set", default="commands", choices=["commands", "heldout", "dates"])
 parser.add_argument("--save", action="store_true", help="write the results to evals/results")
 parser.add_argument("--label", default="", help="added to the name of the results file")
 parser.add_argument(
