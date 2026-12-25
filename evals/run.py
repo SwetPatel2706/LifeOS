@@ -1,9 +1,11 @@
 """Runs commands against the real model, in a database of its own.
 
-    cd backend && uv run python ../evals/run.py [--set heldout] [--only id,id] [--model name]
+    cd backend && uv run python ../evals/run.py [--set heldout|dates] [--only id,id] [--model name]
 
 `commands` was used to write the prompt. `heldout` was written afterwards and is the fair test:
 never change the prompt because of a case in it without saying so in the report.
+`dates` was written for the date check in app/agent/graph/dates.py, and committed with it before
+the first run.
 
 Each case starts from the same seed data, at 10:00. The runner plays the user: it answers a
 question with "answer", and approves what the assistant shows, or rejects it with "reject".

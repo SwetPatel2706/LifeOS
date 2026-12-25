@@ -88,11 +88,14 @@
 | 2026-12-25 | Not merged: letting the model write days as words and working out the date in code. | 48 of 69, so no real gain. The model went on writing dates itself. The code is on the local branch `try-date-words`. |
 | 2026-12-25 | The MCP server reuses the assistant's tools and `review()`. Approval is asked by the other app (elicitation); without that the change is refused. The limit of two edits counts over the connection, until something is approved. | One set of rules. MCP does not say where a request ends. |
 | 2026-12-25 | The demo moves an event to show approval, and does not edit a whole list. | The model did the whole list in one rehearsal and one task of it in another. |
+| 2026-12-25 | Dates in a tool call are checked in code against the days the user named. Another day is sent back once; the same date again is accepted. Built-in assistant only. | The user can mean a day without naming it, so a hard block would be wrong. MCP does not pass on the user's words. |
+| 2026-12-25 | The date check was measured with 31 new commands (`evals/dates.jsonl`), committed with the code before the first run: 17 of 31 without it, 25 of 31 with it, nothing lost. | `docs/report.md`, section 7.6. |
 
 ## Open
 
-- Wrong dates: the assistant often picks a weekday one week late. Largest group of failures in phase 6.
-- Classmate trial: kit in `docs/trial`, not held yet. Section 7.6 of the report waits for it.
+- Wrong dates that are left: the model repeats its date after the check, and phrases such as "in 3 days" are not checked.
+- Ollama sometimes cannot read a tool call of `qwen3.5:9b` ("XML syntax error"), and the reply is an error.
+- Classmate trial: kit in `docs/trial`, not held yet. Section 7.7 of the report waits for it.
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
 - Gemini key: still `403 The Gemini API free tier is not available for this project` on 2026-12-24 (start of phase 3). Google decides this per project, so a new key in the same project will not help. Not blocking: local models are used.

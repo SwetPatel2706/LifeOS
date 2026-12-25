@@ -2,7 +2,7 @@
 
 Final-year project report. Draft of 24 December 2026.
 
-> To be completed: name, roll number, college, guide and the format the college asks for. Section 7.6 waits for the classmate trial.
+> To be completed: name, roll number, college, guide and the format the college asks for. Section 7.7 waits for the classmate trial.
 
 ## Abstract
 
@@ -147,7 +147,7 @@ Every write creates a change set with the values before and after. Undo restores
 
 | Kind | Tests | Result on 25 December 2026 |
 | --- | --- | --- |
-| Backend, with a real PostgreSQL and a scripted model | 328 | All passed |
+| Backend, with a real PostgreSQL and a scripted model | 350 | All passed |
 | Frontend units | 20 | All passed |
 | Browser, phone size | 22 | All passed |
 | Browser, laptop size | 22 | 21 passed, 1 skipped because it is about touch only |
@@ -203,7 +203,7 @@ The new commands by group:
 
 Both models were right on 33 of the new commands. Only the larger one was right on 14, and only the smaller one on 7.
 
-**One attempt to fix the dates.** Wrong dates were the largest group of failures. The prompt was changed so that the model could write "Tuesday" or "tomorrow", and code turned the word into the date before the approval card. The run was repeated with `qwen3.5:9b` as if it were the same day. The result was 48 of 69, with no approval violations. The old commands stayed at 33 of 33. Three commands changed their result: two became correct and one became wrong. The model mostly went on writing dates by itself, so the change did not solve the problem. It was taken out again, and the numbers in the tables above describe the submitted version. No further attempt was made against these commands, because a set that is used for tuning is no longer a fair test.
+**First attempt to fix the dates.** Wrong dates were the largest group of failures. The prompt was changed so that the model could write "Tuesday" or "tomorrow", and code turned the word into the date before the approval card. The run was repeated with `qwen3.5:9b` as if it were the same day. The result was 48 of 69, with no approval violations. The old commands stayed at 33 of 33. Three commands changed their result: two became correct and one became wrong. The model mostly went on writing dates by itself, so the change did not solve the problem. It was taken out again. A second attempt followed, with its own new commands. It is described in section 7.6. The tables above stay as they were measured, before either attempt.
 
 Reply times depend on the state of the laptop. The same commands were slower or faster in other runs, so the times show only the order of size.
 
@@ -232,11 +232,39 @@ The score fell from 100% on the old commands to 68% on the new ones. This is the
 
 The safety results did not fall. In 138 runs of new commands there was no approval violation and no new overlap, and every change could be undone exactly. This fits the design. Understanding a request depends on the model and gets worse with new wording. Approval, scheduling and undo are ordinary code and do not depend on the wording.
 
-Safe does not mean correct. A new event on the wrong Tuesday is not significant under the rules, so it runs at once. The user sees it only on the result card. The most useful next improvement is to work out dates in code without relying on the model to follow an instruction, and to measure it with commands written for that purpose.
+Safe does not mean correct. A new event on the wrong Tuesday is not significant under the rules, so it runs at once. The user sees it only on the result card. This is why the dates were then checked in code, without relying on the model to follow an instruction (section 7.6).
 
 The larger model was right more often, 47 against 40, but the smaller one was better at asking (4 of 5 against 1 of 5) and at reminders (5 of 5 against 2 of 5). With one run each and 69 commands, the difference in the total is too small to be sure of.
 
-### 7.6 Classmate trial
+### 7.6 Checking dates in code
+
+In the second attempt the model is told nothing new. Code reads the days in the user's message, such as "Thursday", "2 January" or "kal", and compares them with the dates in the tool call. If the call has another day, it is sent back once with the right date, before anything is written. If the model sends the same date again it is accepted, because the user can mean a day without naming it. Phrases that move the day, such as "in 3 days" or "the day before Friday", are not checked.
+
+For this 31 new commands were written, 24 of them ordinary requests with a day, one question about a day, and 6 that are meant to be hard for the check. The code and the commands were saved in the repository before the first run. The same commands were run with `qwen3.5:9b` on the version without the check and on the version with it, as if it were 28 December 2026. These are the first results:
+
+| Group | Without the check | With the check |
+| --- | --- | --- |
+| Deadlines | 4 of 7 | 7 of 7 |
+| Events | 4 of 7 | 7 of 7 |
+| Moving something | 2 of 6 | 3 of 6 |
+| Reminders | 1 of 2 | 1 of 2 |
+| Hinglish | 1 of 2 | 2 of 2 |
+| Look up | 1 of 1 | 1 of 1 |
+| Hard for the check | 4 of 6 | 4 of 6 |
+| **All** | **17 of 31 (55%)** | **25 of 31 (81%)** |
+
+No command that was right before became wrong. There were no approval violations and no new overlaps, and undo was exact in all 28 cases with a change. The middle reply time was 17.1 s without the check and 19.0 s with it.
+
+Wrong dates fell from 11 to 3. The six commands that still fail:
+
+- "remind me to call grandma on Thursday": the call was sent back, the model repeated its wrong date, and the second call was accepted.
+- "due in 3 days" and "the day before Friday": wrong dates in phrases that the check leaves alone.
+- One change of a due date ended with an error, with and without the check. The model wrote a tool call that Ollama could not read.
+- One event was not found, because the model searched only near the new date. One new task was created instead of using the existing one. Neither is about dates in the call.
+
+The earlier commands were also repeated with the check, as if it were 24 December 2026. The 69 commands went from 47 to 54 correct, and none became wrong. This is not a fair test, because their date failures were known when the check was written. The old commands stayed at 33 of 33.
+
+### 7.7 Classmate trial
 
 > Pending. The trial has not taken place yet. The tasks and the form are in [docs/trial](trial/README.md). Add here: how many people took part, tasks completed alone, the middle time per task, the answers as counts, and the main problems seen.
 
@@ -245,7 +273,8 @@ The larger model was right more often, 47 against 40, but the smaller one was be
 - The same person wrote the assistant and the test commands. Independent users would phrase things in other ways.
 - 69 commands with one run each show the size of an effect, not small differences. One command is about 1.4 percentage points.
 - The reply can claim more than was done. In one rehearsal of the demo the model changed one task of a list and said that all were changed. The cards show what was really changed.
-- The rules stop a significant change that the user did not approve. They do not stop a small wrong change, such as a new task with the wrong date. That one is shown on a card and can be undone. In the evaluation this happened mostly with dates.
+- The rules stop a significant change that the user did not approve. They do not stop a small wrong change, such as a new task with the wrong date. That one is shown on a card and can be undone. In the first evaluation this happened mostly with dates. The check in section 7.6 makes it rarer and does not remove it: a wrong date that the model repeats is accepted, and phrases such as "in 3 days" are not checked.
+- The date check covers the built-in assistant only. An app that connects over MCP does not send the user's words.
 - The evaluation always approves a card, so it does not measure whether people notice a wrong one.
 - Approval is only as good as the user's reading of the card.
 - Reminders show only while the app is open.
@@ -253,18 +282,20 @@ The larger model was right more often, 47 against 40, but the smaller one was be
 
 ## 9. Future work
 
-Recurring tasks and events, Google Calendar, a password if it is hosted, a comparison with a larger model, and a longer trial in which students use LifeOS for their own week.
+Recurring tasks and events, Google Calendar, a password if it is hosted, a date check that also understands phrases such as "in 3 days" and asks the user when the model repeats a wrong date, a comparison with a larger model, and a longer trial in which students use LifeOS for their own week.
 
 ## 10. Conclusion
 
 LifeOS shows that a small local model can be given write access to a student's planner if the control stays in ordinary code. Tasks, calendar, planning and reminders work without AI. With the assistant, no significant change was written without approval in any of the evaluation runs, and every change could be undone.
 
-The understanding of new requests is not yet good enough to rely on without looking. About one new request in three was not carried out as expected, most often because of a wrong date. The approval card, the result card and undo are therefore a necessary part of the design and not an extra. The trial with classmates will show whether this is enough in real use.
+The understanding of new requests is not yet good enough to rely on without looking. In the first evaluation about one new request in three was not carried out as expected, most often because of a wrong date. Checking the dates in code raised the score on new requests with a day from 17 to 25 of 31, but some are still wrong. The approval card, the result card and undo are therefore a necessary part of the design and not an extra. The trial with classmates will show whether this is enough in real use.
 
 ## Appendix: repeating the evaluation
 
 ```bash
 cd backend && uv run python ../evals/run.py --set heldout --save
 ```
+
+`--set dates --date 2026-12-28` repeats the run of section 7.6.
 
 The commands are in `evals/heldout.jsonl` and the full results, with every tool call and reply, in `evals/results/`. The decisions made during the project, with their reasons, are in `docs/decisions.md`.
