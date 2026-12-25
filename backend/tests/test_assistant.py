@@ -492,6 +492,7 @@ def test_the_app_works_without_a_usable_model(client, chat, monkeypatch):
         ("429 RESOURCE_EXHAUSTED", "rate_limited"),
         ("403 PERMISSION_DENIED", "key_refused"),
         ('model "x" not found, try pulling it first (status code: 404)', "model_missing"),
+        ("model 'x' not found (status code: 404)", "model_missing"),
         ("something else", "failed"),
     ],
 )

@@ -96,7 +96,7 @@ def describe_error(error: Exception) -> tuple[str, str]:
         return "rate_limited", "The model is rate limited. Wait a minute, then try again."
     if has("permission_denied", "unauthenticated", "api key", "api_key", " 401", " 403"):
         return "key_refused", "The model provider refused the API key. Check .env."
-    if has("try pulling"):
+    if has("try pulling", "not found (status code: 404)"):
         return "model_missing", "The local model is not installed. Run: ollama pull <model name>"
     if has("connecterror", "connection refused", "connection attempts failed", "failed to connect"):
         return "model_offline", "The model cannot be reached. If it is local, start Ollama."
