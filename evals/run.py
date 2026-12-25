@@ -20,7 +20,7 @@ import os
 import statistics
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -35,6 +35,10 @@ parser.add_argument("--model", default="")
 parser.add_argument("--part", default="1/1", help="for example 1/2: every second case")
 parser.add_argument("--set", default="commands", choices=["commands", "heldout"])
 parser.add_argument("--save", action="store_true", help="write the results to evals/results")
+parser.add_argument("--label", default="", help="added to the name of the results file")
+parser.add_argument(
+    "--date", type=date.fromisoformat, help="pretend it is this day, to repeat a run"
+)
 options = parser.parse_args()
 part, parts = (int(number) for number in options.part.split("/"))
 DATABASE = f"lifeos_eval_{part}"
@@ -59,7 +63,14 @@ from app.services import clock  # noqa: E402
 
 # Planning depends on the time of day.
 real_now = clock.local_now
-clock.local_now = lambda session: real_now(session).replace(hour=10, minute=0, second=0)
+
+
+def ten_o_clock(session: Session) -> datetime:
+    now = real_now(session)
+    return datetime.combine(options.date or now, datetime.min.time().replace(hour=10))
+
+
+clock.local_now = ten_o_clock
 
 ID_FIELDS = {"task_id": "task_id", "parent_id": "task_id", "event_id": "event_id"}
 ID_FIELDS["list_id"] = "list_id"
@@ -360,7 +371,8 @@ def main() -> int:
     if options.save:
         folder = HERE / "results"
         folder.mkdir(exist_ok=True)
-        path = folder / f"{options.set}-{model.split(':', 1)[1].replace(':', '-')}.json"
+        label = f"-{options.label}" if options.label else ""
+        path = folder / f"{options.set}-{model.split(':', 1)[1].replace(':', '-')}{label}.json"
         path.write_text(json.dumps({**totals, "cases": results}, indent=1, ensure_ascii=False))
         print(f"Saved to {path.relative_to(HERE.parent)}")
     failed = totals["correct"][0] != len(results) or totals["approval_violations"]

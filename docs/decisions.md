@@ -82,15 +82,25 @@
 | 2026-12-24 | The first-run screen on Today shows until there is a task in any list. | Plan section 12, phase 5. |
 | 2026-12-24 | Browser tests check every page with axe-core against WCAG 2.2 AA. Text on the warning colour is darker (`#532200`, from the Stitch export) than in the plan. | The plan's pair had too little contrast. |
 | 2026-12-24 | On the calendar the title of a block is the button, not the whole block. A click anywhere on it still opens it. | A button may not hold the task's checkbox. |
+| 2026-12-24 | Phase 6 is measured with 69 new commands, committed before the first run. The first result is reported as it is. | The 33 old ones were used to write the prompt. |
+| 2026-12-24 | The evaluation finds approval violations and overlaps in the change log, with rules written separately from the app's. | A check that uses the same code would share its mistakes. |
+| 2026-12-24 | First result on the new commands: 47 of 69 on `qwen3.5:9b`, 40 of 69 on `qwen3.5:4b`, no approval violations. The old ones: 33 of 33. | `docs/report.md`, section 7. |
+| 2026-12-25 | Not merged: letting the model write days as words and working out the date in code. | 48 of 69, so no real gain. The model went on writing dates itself. The code is on the local branch `try-date-words`. |
+| 2026-12-25 | The MCP server reuses the assistant's tools and `review()`. Approval is asked by the other app (elicitation); without that the change is refused. The limit of two edits counts over the connection, until something is approved. | One set of rules. MCP does not say where a request ends. |
+| 2026-12-25 | The demo moves an event to show approval, and does not edit a whole list. | The model did the whole list in one rehearsal and one task of it in another. |
 
 ## Open
 
+- Wrong dates: the assistant often picks a weekday one week late. Largest group of failures in phase 6.
+- Classmate trial: kit in `docs/trial`, not held yet. Section 7.6 of the report waits for it.
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).
 - Gemini key: still `403 The Gemini API free tier is not available for this project` on 2026-12-24 (start of phase 3). Google decides this per project, so a new key in the same project will not help. Not blocking: local models are used.
 - Renaming and deleting chats is in the Stitch design but not in the plan. Not built.
 
 ## Versions (exact pins are in `backend/uv.lock` and `frontend/package-lock.json`)
+
+Phase 6 added mcp 2.4.1.
 
 Phase 5 added @axe-core/playwright 4.14.1, for tests only.
 

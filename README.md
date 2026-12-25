@@ -2,7 +2,7 @@
 
 AI-assisted personal life manager for a student. The build plan is in [plan/plan.md](plan/plan.md), decisions in [docs/decisions.md](docs/decisions.md).
 
-Status: phases 1 (tasks and lists), 2 (calendar), 3 (assistant), 4 (daily planning) and 5 (reminders and polish) are complete: lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, overlap warnings, an assistant that acts on all of these and asks before significant changes, a Today screen that plans the day and replans it when a task slips, reminders that pop up and can be snoozed, and settings. Reminders show only while the app is open.
+Status: phases 1 (tasks and lists), 2 (calendar), 3 (assistant), 4 (daily planning), 5 (reminders and polish) and 6 (evaluation, report and MCP server) are built; the classmate trial is still to come. LifeOS has lists, tasks, subtasks, smart views, search, an activity log with undo, events, week and day views, scheduling by drag or tap, overlap warnings, an assistant that acts on all of these and asks before significant changes, a Today screen that plans the day and replans it when a task slips, reminders that pop up and can be snoozed, and settings. Reminders show only while the app is open.
 
 ## Requirements
 
@@ -38,6 +38,23 @@ To show LifeOS with made-up tasks and events, start the API like this instead. I
 cd backend && uv run python -m app.demo
 ```
 
+## Use it from another AI app
+
+LifeOS is also an MCP server, with the same tools and the same approval rules as its own assistant. The other app must be able to ask you a question (MCP calls this elicitation). In an app that cannot, creating things still works, and changes that need approval are refused. The database must be running and the tables created, so start LifeOS once before. Add this to the configuration of the other app, with your own path:
+
+```json
+{
+  "mcpServers": {
+    "lifeos": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/LifeOS/backend", "python", "-m", "app.mcp_server"]
+    }
+  }
+}
+```
+
+If the other app uses a cloud model, the tasks and events it reads are sent to that provider.
+
 ## Check
 
 ```bash
@@ -59,5 +76,7 @@ The assistant against the real model, in its own database (a few minutes). Add `
 ```bash
 cd backend && uv run python ../evals/run.py
 ```
+
+`--set heldout` uses 69 commands that were not used to write the prompt. `--save` writes every call and reply to `evals/results/`, and `--date 2026-12-24` repeats a run as if it were that day. The results are discussed in [docs/report.md](docs/report.md).
 
 The tests need the database container running. They use their own databases and leave yours alone.
