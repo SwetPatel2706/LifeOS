@@ -12,3 +12,4 @@ __pycache__/
 coverage/
 playwright-report/
 test-results/
+evals/.replies/

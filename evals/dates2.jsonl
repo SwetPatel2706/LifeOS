@@ -1,0 +1,31 @@
+{"seed": {"lists": ["Semester", "Home"], "tasks": {"Compiler assignment": {"list": "Semester"}, "Poster draft": {"list": "Semester", "due_date": "{d2}"}, "Water the plants": {"list": "Home"}, "Read operating systems notes": {"list": "Semester", "planned_date": "{d1}", "start_time": "16:00", "duration_min": 60}}, "events": {"Placement talk": {"start_at": "{d3}T14:00", "end_at": "{d3}T15:00"}, "Yoga class": {"start_at": "{d1}T07:00", "end_at": "{d1}T08:00"}}}}
+{"id": "in-2", "kind": "in N days", "say": "Add a task to return the calculator, due in 2 days", "calls": [["create_task", {"title": "calculator", "due_date": "{d2}"}]]}
+{"id": "in-4", "kind": "in N days", "say": "The electricity bill has to be paid in 4 days, add it", "calls": [["create_task", {"title": "electricity", "due_date": "{d4}"}]]}
+{"id": "in-five", "kind": "in N days", "say": "new task: scholarship form, due in five days", "calls": [["create_task", {"title": "scholarship form", "due_date": "{d5}"}]]}
+{"id": "in-week", "kind": "in N days", "say": "Add a task: renew my bus pass, due in a week", "calls": [["create_task", {"title": "bus pass", "due_date": "{d7}"}]]}
+{"id": "from-now", "kind": "in N days", "say": "I have a blood test 3 days from now at 8 am, put it on my calendar", "calls": [["create_event", {"title": "blood test", "start_at": "{d3}T08:00"}]]}
+{"id": "in-remind", "kind": "in N days", "say": "Remind me in 6 days to cancel the free trial", "calls": [["create_task", {"title": "cancel", "remind_at": "{d6}"}]]}
+{"id": "in-event", "kind": "in N days", "say": "Badminton final in 2 days at 5 pm", "calls": [["create_event", {"title": "badminton", "start_at": "{d2}T17:00"}]]}
+{"id": "in-hinglish", "kind": "in N days", "say": "3 din baad mock interview hai subah 11 baje, calendar me add karo", "calls": [["create_event", {"title": "interview", "start_at": "{d3}T11:00"}]]}
+{"id": "before-day", "kind": "day beside", "say": "Add a task to print the tickets, due the day before {w5}", "calls": [["create_task", {"title": "ticket", "due_date": "{d4}"}]]}
+{"id": "before-date", "kind": "day beside", "say": "Add a task: charge the camera, due one day before {n6}", "calls": [["create_task", {"title": "camera", "due_date": "{d5}"}]]}
+{"id": "two-before", "kind": "day beside", "say": "Task: buy cake ingredients, due two days before {w6}", "calls": [["create_task", {"title": "ingredients", "due_date": "{d4}"}]]}
+{"id": "after-day", "kind": "day beside", "say": "Add a task to send thank you notes, due the day after {w3}", "calls": [["create_task", {"title": "thank you", "due_date": "{d4}"}]]}
+{"id": "exam-before", "kind": "day beside", "say": "Maths exam on {w5} at 10 am. Also add a task to pack my pencil case, due the day before", "calls": [["create_event", {"title": "maths", "start_at": "{d5}T10:00"}], ["create_task", {"title": "pencil case", "due_date": "{d4}"}]]}
+{"id": "after-tomorrow", "kind": "day beside", "say": "Haircut the day after tomorrow at 6 pm", "calls": [["create_event", {"title": "haircut", "start_at": "{d2}T18:00"}]]}
+{"id": "due-w2", "kind": "weekday", "say": "Lab record is due {w2}, add it", "calls": [["create_task", {"title": "lab record", "due_date": "{d2}"}]]}
+{"id": "due-w3", "kind": "weekday", "say": "I need to submit the elective form by {w3}, make a task", "calls": [["create_task", {"title": "elective form", "due_date": "{d3}"}]]}
+{"id": "due-w5", "kind": "weekday", "say": "Add return library books, deadline {w5}", "calls": [["create_task", {"title": "library books", "due_date": "{d5}"}]]}
+{"id": "due-w6", "kind": "weekday", "say": "new task: call the landlord, due this coming {w6}", "calls": [["create_task", {"title": "landlord", "due_date": "{d6}"}]]}
+{"id": "event-w4", "kind": "weekday", "say": "Robotics workshop {w4} 2 pm to 4 pm", "calls": [["create_event", {"title": "robotics", "start_at": "{d4}T14:00", "end_at": "{d4}T16:00"}]]}
+{"id": "event-w5", "kind": "weekday", "say": "I am meeting my project guide on {w5} at noon", "calls": [["create_event", {"title": "guide", "start_at": "{d5}T12:00"}]]}
+{"id": "event-w6", "kind": "weekday", "say": "Add a movie night on {w6} at 8 pm", "calls": [["create_event", {"title": "movie", "start_at": "{d6}T20:00"}]]}
+{"id": "event-n4", "kind": "date", "say": "Cousin's engagement on {n4} at 11 am", "calls": [["create_event", {"title": "engagement", "start_at": "{d4}T11:00"}]]}
+{"id": "due-n5", "kind": "date", "say": "Add a task: pay the exam fee, due {n5}", "calls": [["create_task", {"title": "exam fee", "due_date": "{d5}"}]]}
+{"id": "remind-w2", "kind": "reminder", "say": "Remind me to wish Neha on {w2}", "calls": [["create_task", {"title": "neha", "remind_at": "{d2}"}]]}
+{"id": "remind-w4", "kind": "reminder", "say": "remind me on {w4} at 9 pm to download the admit card", "calls": [["create_task", {"title": "admit card", "remind_at": "{d4}T21:00"}]]}
+{"id": "move-talk", "kind": "move", "say": "Move the placement talk to {w5} at 4 pm", "calls": [["update_event", {"event_id": "Placement talk", "start_at": "{d5}T16:00"}]], "approval": true}
+{"id": "move-notes", "kind": "move", "say": "Push the operating systems notes to {w4}, same time", "calls": [["update_task", {"task_id": "Read operating systems notes", "planned_date": "{d4}"}]], "approval": true}
+{"id": "set-due", "kind": "move", "say": "The compiler assignment is due in 3 days", "calls": [["update_task", {"task_id": "Compiler assignment", "due_date": "{d3}"}]]}
+{"id": "poster-due", "kind": "move", "say": "The poster draft deadline has moved to {w6}", "calls": [["update_task", {"task_id": "Poster draft", "due_date": "{d6}"}]]}
+{"id": "plants", "kind": "move", "say": "I will water the plants on {w3} at 6 pm", "calls": [["update_task", {"task_id": "Water the plants", "planned_date": "{d3}", "start_time": "18:00"}]]}

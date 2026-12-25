@@ -2,11 +2,16 @@
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from typing import Any
 from uuid import uuid4
 
-from langchain.agents.middleware import ModelFallbackMiddleware
+from langchain.agents.middleware import (
+    AgentMiddleware,
+    ModelFallbackMiddleware,
+    ModelRequest,
+    ModelResponse,
+)
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage, ToolMessage
@@ -78,11 +83,37 @@ def build_model(spec: str, api_key: str = "") -> BaseChatModel:
     return init_chat_model(spec, **kwargs)
 
 
-def build_middleware(settings: Settings) -> list[ModelFallbackMiddleware]:
+class RetryBrokenCall(AgentMiddleware):
+    """Asks again when a local model wrote a tool call that Ollama cannot read.
+
+    Without randomness it would write the same again, so the new attempts have a little.
+    """
+
+    ATTEMPTS = 2
+
+    async def awrap_model_call(
+        self,
+        request: ModelRequest,
+        handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
+    ) -> ModelResponse:
+        attempt = request
+        for seed in range(1, self.ATTEMPTS + 1):
+            try:
+                return await handler(attempt)
+            except Exception as error:
+                if "xml syntax error" not in str(error).lower():
+                    raise
+                other = request.model.model_copy(update={"temperature": 0.5, "seed": seed})
+                attempt = request.override(model=other)
+        return await handler(attempt)
+
+
+def build_middleware(settings: Settings) -> list[AgentMiddleware]:
+    # The last one is closest to the model, so it tries again before the fallback takes over.
     if not settings.fallback_model:
-        return []
+        return [RetryBrokenCall()]
     fallback = build_model(settings.fallback_model, settings.fallback_api_key)
-    return [ModelFallbackMiddleware(fallback)]
+    return [ModelFallbackMiddleware(fallback), RetryBrokenCall()]
 
 
 def describe_error(error: Exception) -> tuple[str, str]:

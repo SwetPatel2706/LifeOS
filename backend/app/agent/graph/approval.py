@@ -6,6 +6,7 @@ data changed in the meantime could turn a rejected change into one that runs.
 """
 
 import json
+from collections.abc import Collection
 from datetime import date
 from typing import Any, NotRequired
 
@@ -15,7 +16,7 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from app.agent.graph.dates import correction, named_days, wrong_day
+from app.agent.graph.dates import correction, named_days, spelled, wrong_days
 from app.agent.tools import ACTIONS, ASK_USER
 from app.agent.tools.base import Preview, Touched, explain
 from app.db import get_engine
@@ -32,7 +33,8 @@ class ReviewState(AgentState):
     review: NotRequired[dict[str, Any] | None]
     # Existing items edited since the user's last message.
     edited: NotRequired[list[list[Any]]]
-    # Dates that went back to the model once: tool, field and value. The same again is accepted.
+    # Dates that went back to the model once: tool, field and value. The same again is
+    # for the user to decide.
     doubted: NotRequired[list[list[str]]]
 
 
@@ -54,16 +56,21 @@ def _said(messages: list[AnyMessage]) -> str:
 
 def _doubts(
     calls: list[dict[str, Any]], named: dict[date, str], before: list[list[str]]
-) -> tuple[dict[str, str], list[list[str]]]:
-    """Calls with a day the user did not name, by call id, and what to accept from now on."""
+) -> tuple[dict[str, str], set[str], list[list[str]]]:
+    """Calls with a day the user did not name, by call id: errors for the first time, and the ones
+    the model insists on. Then every date that was doubted so far."""
     errors: dict[str, str] = {}
+    insisted: set[str] = set()
     doubted = list(before)
     for call in calls:
-        found = wrong_day(call["args"], named)
-        if found and [call["name"], *found] not in before:
-            errors[call["id"]] = correction(*found, named)
-            doubted.append([call["name"], *found])
-    return errors, doubted
+        wrong = wrong_days(call["args"], named)
+        found = [[call["name"], name, value] for name, value in wrong.items()]
+        if any(item not in before for item in found):
+            errors[call["id"]] = correction(call["name"], wrong, named)
+            doubted += found
+        elif found:
+            insisted.add(call["id"])
+    return errors, insisted, doubted
 
 
 def _problem(error: ValidationError) -> str:
@@ -72,9 +79,14 @@ def _problem(error: ValidationError) -> str:
 
 
 def review(
-    session: Session, calls: list[dict[str, Any]], edited: Touched
+    session: Session,
+    calls: list[dict[str, Any]],
+    edited: Touched,
+    unsure: Collection[str] = (),
 ) -> tuple[dict[str, Preview], dict[str, str], Touched]:
-    """Splits the calls into those to approve and those to refuse. The rest may run."""
+    """Splits the calls into those to approve and those to refuse. The rest may run.
+
+    `unsure` are ids of calls that need approval whatever they do."""
     ask_always = session.get_one(UserSettings, 1).ask_every_change
     previews: dict[str, Preview] = {}
     refused: dict[str, str] = {}
@@ -103,7 +115,7 @@ def review(
     to_approve = {
         call_id: preview
         for call_id, preview in previews.items()
-        if ask_always or preview.significant or (many and preview.touches)
+        if ask_always or call_id in unsure or preview.significant or (many and preview.touches)
     }
     return to_approve, refused, touched
 
@@ -121,16 +133,17 @@ class Review(AgentMiddleware):
         edited = {(kind, item_id) for kind, item_id in state.get("edited") or []}
         with Session(get_engine()) as session:
             named = named_days(_said(state["messages"]), clock.local_now(session).date())
-            doubts, doubted = _doubts(calls, named, state.get("doubted") or [])
+            doubts, insisted, doubted = _doubts(calls, named, state.get("doubted") or [])
             sure = [call for call in calls if call["id"] not in doubts]
-            to_approve, refused, touched = review(session, sure, edited)
+            to_approve, refused, touched = review(session, sure, edited, insisted)
+        said = f"Check the date. In your message, {spelled(named)}."
         items = {
             call_id: {
                 "verb": preview.verb,
                 "kind": preview.kind,
                 "title": preview.title,
                 "fields": preview.fields,
-                "note": preview.note,
+                "note": f"{preview.note} {said}".strip() if call_id in insisted else preview.note,
                 "lines": preview.lines,
             }
             for call_id, preview in to_approve.items()

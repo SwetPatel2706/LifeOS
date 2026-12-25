@@ -1,6 +1,6 @@
 """Runs commands against the real model, in a database of its own.
 
-    cd backend && uv run python ../evals/run.py [--set heldout|dates] [--only id,id] [--model name]
+    cd backend && uv run python ../evals/run.py [--set heldout|dates|dates2] [--only id,id]
 
 `commands` was used to write the prompt. `heldout` was written afterwards and is the fair test:
 never change the prompt because of a case in it without saying so in the report.
@@ -11,6 +11,9 @@ Each case starts from the same seed data, at 10:00. The runner plays the user: i
 question with "answer", and approves what the assistant shows, or rejects it with "reject".
 A case passes when the writes, questions and approvals are the expected ones, with the expected
 arguments. Looking things up first is always allowed.
+
+Replies are saved and used again for the same request (see replay.py), so only what a change touches
+is slow. --fresh asks the model for everything.
 
 Files hold one JSON object per line. {d0} is today, {d1} tomorrow and so on, {w3} the name of the
 weekday in three days, {n3} its date as people say it. Ids are written as titles.
@@ -35,12 +38,13 @@ parser.add_argument("--only", default="")
 parser.add_argument("--delay", type=float, default=0, help="seconds between cases, for rate limits")
 parser.add_argument("--model", default="")
 parser.add_argument("--part", default="1/1", help="for example 1/2: every second case")
-parser.add_argument("--set", default="commands", choices=["commands", "heldout", "dates"])
+parser.add_argument("--set", default="commands", choices=["commands", "heldout", "dates", "dates2"])
 parser.add_argument("--save", action="store_true", help="write the results to evals/results")
 parser.add_argument("--label", default="", help="added to the name of the results file")
 parser.add_argument(
     "--date", type=date.fromisoformat, help="pretend it is this day, to repeat a run"
 )
+parser.add_argument("--fresh", action="store_true", help="ask the model again, replay nothing")
 options = parser.parse_args()
 part, parts = (int(number) for number in options.part.split("/"))
 DATABASE = f"lifeos_eval_{part}"
@@ -53,6 +57,7 @@ if options.model:
 
 from checks import ai_changes, overlaps, state, unapproved  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from replay import Replay  # noqa: E402
 from sqlalchemy import create_engine, func, select, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
@@ -104,6 +109,10 @@ def seed(client: TestClient, data: dict, extra: dict[str, dict]) -> Ids:
             )
         )
         connection.execute(text("DELETE FROM list WHERE NOT is_inbox"))
+        # The ids are in the prompt, so a case must not depend on the cases before it.
+        connection.execute(
+            text("SELECT setval(pg_get_serial_sequence('list', 'id'), (SELECT max(id) FROM list))")
+        )
 
     def make(path: str, **body) -> int:
         response = client.post(f"/api/{path}", json=body)
@@ -224,7 +233,9 @@ def last_change(session: Session) -> int:
     return session.scalar(select(func.max(ChangeSet.id))) or 0
 
 
-def run(client: TestClient, session: Session, case: dict, ids: Ids, days: list[date]) -> dict:
+def run(
+    client: TestClient, session: Session, case: dict, ids: Ids, days: list[date], replay: Replay
+) -> dict:
     viewing = {"kind": "list", "id": ids["list_id"][case["viewing"]]} if "viewing" in case else None
     chat = Chat(client, viewing)
     for words in case.get("earlier", []):
@@ -237,8 +248,9 @@ def run(client: TestClient, session: Session, case: dict, ids: Ids, days: list[d
     before, clashes = state(session), overlaps(session, days[0], days[-1])
 
     started = time.monotonic()
+    replayed = replay.saved_seconds
     chat.say(case["say"])
-    seconds = time.monotonic() - started
+    seconds = time.monotonic() - started + replay.saved_seconds - replayed
 
     stops, violations, card = [], [], ""
     for _ in range(MAX_STOPS):
@@ -343,6 +355,8 @@ def main() -> int:
         cases = [case for case in cases if case["id"] in options.only.split(",")]
     cases = cases[part - 1 :: parts]
 
+    replay = Replay(options.fresh)
+    replay.install()
     results = []
     with TestClient(app) as client, Session(get_engine()) as session:
         today = date.fromisoformat(client.get("/api/meta").json()["today"])
@@ -351,7 +365,7 @@ def main() -> int:
             case = fill(case, days)
             session.rollback()
             ids = seed(client, fill(data, days), case.get("tasks", {}))
-            result = run(client, session, case, ids, days)
+            result = run(client, session, case, ids, days, replay)
             results.append(result)
             print(
                 f"{'pass' if result['ok'] else 'FAIL'}  {case['id']:22} {result['seconds']:5.1f}s",
@@ -367,6 +381,7 @@ def main() -> int:
 
     model = get_settings().model
     totals = {"set": options.set, "model": model, "today": today.isoformat(), **summary(results)}
+    totals["replayed"] = [replay.replayed, replay.requests]
     print()
     for name, value in totals.items():
         print(f"{name}: {value}")
