@@ -147,10 +147,10 @@ Every write creates a change set with the values before and after. Undo restores
 
 | Kind | Tests | Result on 25 December 2026 |
 | --- | --- | --- |
-| Backend, with a real PostgreSQL and a scripted model | 350 | All passed |
+| Backend, with a real PostgreSQL and a scripted model | 366 | All passed |
 | Frontend units | 20 | All passed |
-| Browser, phone size | 22 | All passed |
-| Browser, laptop size | 22 | 21 passed, 1 skipped because it is about touch only |
+| Browser, phone size | 44 | 43 passed, 1 skipped because it needs a mouse |
+| Browser, laptop size | 44 | 42 passed, 2 skipped because they are about touch only |
 
 The browser tests run at phone and laptop size. They also check every page with axe-core against WCAG 2.2 AA.
 
@@ -264,6 +264,28 @@ Wrong dates fell from 11 to 3. The six commands that still fail:
 
 The earlier commands were also repeated with the check, as if it were 24 December 2026. The 69 commands went from 47 to 54 correct, and none became wrong. This is not a fair test, because their date failures were known when the check was written. The old commands stayed at 33 of 33.
 
+**Second round.** Three causes from this list were then fixed:
+
+- The check now works out phrases such as "in 3 days", "a week from today", "the day before Friday" and "next Tuesday". The last one can mean two days, and both are accepted. Phrases it cannot work out, such as "every Monday" or "two days later", are still left alone.
+- If the model repeats a wrong date, the change is no longer accepted. The user gets an approval card that says which date their words mean.
+- If Ollama cannot read a tool call, the model is asked again, with a little randomness, up to two times.
+
+For this round 30 more commands were written, with other data. They were saved in the repository together with the code before the first run. The first results with `qwen3.5:9b`, as if it were 6 January 2027:
+
+| Group | Before the second round | After it |
+| --- | --- | --- |
+| "In 3 days" and similar | 8 of 8 | 8 of 8 |
+| The day before or after another day | 3 of 6 | 6 of 6 |
+| Weekdays | 6 of 7 | 7 of 7 |
+| Dates | 2 of 2 | 2 of 2 |
+| Reminders | 2 of 2 | 2 of 2 |
+| Moving something | 3 of 5 | 4 of 5 |
+| **All** | **24 of 30 (80%)** | **29 of 30 (97%)** |
+
+Four of the five gains are dates, and one is the unreadable tool call. No command that was right before became wrong. There were no approval violations and no new overlaps, and undo was exact. The command that still fails created a new task instead of using the existing one.
+
+The older sets were repeated as a check for side effects, not as a fair test. The 31 commands above went from 25 to 30 and the old 33 stayed at 33. The 69 went from 54 to 53: for "Push the dentist to Tuesday" the model repeated Wednesday. The user would have seen the card with the warning, but the script approves every card. Reply times of this round are not reported, because other programs were using the laptop.
+
 ### 7.7 Classmate trial
 
 > Pending. The trial has not taken place yet. The tasks and the form are in [docs/trial](trial/README.md). Add here: how many people took part, tasks completed alone, the middle time per task, the answers as counts, and the main problems seen.
@@ -273,7 +295,7 @@ The earlier commands were also repeated with the check, as if it were 24 Decembe
 - The same person wrote the assistant and the test commands. Independent users would phrase things in other ways.
 - 69 commands with one run each show the size of an effect, not small differences. One command is about 1.4 percentage points.
 - The reply can claim more than was done. In one rehearsal of the demo the model changed one task of a list and said that all were changed. The cards show what was really changed.
-- The rules stop a significant change that the user did not approve. They do not stop a small wrong change, such as a new task with the wrong date. That one is shown on a card and can be undone. In the first evaluation this happened mostly with dates. The check in section 7.6 makes it rarer and does not remove it: a wrong date that the model repeats is accepted, and phrases such as "in 3 days" are not checked.
+- The rules stop a significant change that the user did not approve. They do not stop a small wrong change, such as a new task with the wrong date. That one is shown on a card and can be undone. In the first evaluation this happened mostly with dates. The check in section 7.6 makes it rarer and does not remove it: some phrases, such as "every Monday", are not checked, and the user can still approve a wrong date on a card.
 - The date check covers the built-in assistant only. An app that connects over MCP does not send the user's words.
 - The evaluation always approves a card, so it does not measure whether people notice a wrong one.
 - Approval is only as good as the user's reading of the card.
@@ -282,13 +304,13 @@ The earlier commands were also repeated with the check, as if it were 24 Decembe
 
 ## 9. Future work
 
-Recurring tasks and events, Google Calendar, a password if it is hosted, a date check that also understands phrases such as "in 3 days" and asks the user when the model repeats a wrong date, a comparison with a larger model, and a longer trial in which students use LifeOS for their own week.
+Recurring tasks and events, Google Calendar, a password if it is hosted, a way to stop the assistant from creating a task that exists already, a comparison with a larger model, and a longer trial in which students use LifeOS for their own week.
 
 ## 10. Conclusion
 
 LifeOS shows that a small local model can be given write access to a student's planner if the control stays in ordinary code. Tasks, calendar, planning and reminders work without AI. With the assistant, no significant change was written without approval in any of the evaluation runs, and every change could be undone.
 
-The understanding of new requests is not yet good enough to rely on without looking. In the first evaluation about one new request in three was not carried out as expected, most often because of a wrong date. Checking the dates in code raised the score on new requests with a day from 17 to 25 of 31, but some are still wrong. The approval card, the result card and undo are therefore a necessary part of the design and not an extra. The trial with classmates will show whether this is enough in real use.
+The understanding of new requests is not yet good enough to rely on without looking. In the first evaluation about one new request in three was not carried out as expected, most often because of a wrong date. Checking the dates in code raised the score on new requests with a day from 17 to 25 of 31, and a second round reached 29 of 30 on other new requests. Requests that need a question, or that refer to an existing task, still go wrong at times. The approval card, the result card and undo are therefore a necessary part of the design and not an extra. The trial with classmates will show whether this is enough in real use.
 
 ## Appendix: repeating the evaluation
 
@@ -296,6 +318,6 @@ The understanding of new requests is not yet good enough to rely on without look
 cd backend && uv run python ../evals/run.py --set heldout --save
 ```
 
-`--set dates --date 2026-12-28` repeats the run of section 7.6.
+`--set dates --date 2026-12-28` and `--set dates2 --date 2027-01-06` repeat the runs of section 7.6. The runner saves each reply of the model and uses it again for the same request. `--fresh` asks the model for everything again.
 
 The commands are in `evals/heldout.jsonl` and the full results, with every tool call and reply, in `evals/results/`. The decisions made during the project, with their reasons, are in `docs/decisions.md`.

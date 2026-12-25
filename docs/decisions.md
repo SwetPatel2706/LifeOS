@@ -90,11 +90,14 @@
 | 2026-12-25 | The demo moves an event to show approval, and does not edit a whole list. | The model did the whole list in one rehearsal and one task of it in another. |
 | 2026-12-25 | Dates in a tool call are checked in code against the days the user named. Another day is sent back once; the same date again is accepted. Built-in assistant only. | The user can mean a day without naming it, so a hard block would be wrong. MCP does not pass on the user's words. |
 | 2026-12-25 | The date check was measured with 31 new commands (`evals/dates.jsonl`), committed with the code before the first run: 17 of 31 without it, 25 of 31 with it, nothing lost. | `docs/report.md`, section 7.6. |
+| 2026-12-25 | Solved: "in 3 days", "the day before Friday" and "next Tuesday" are worked out in code (`graph/dates.py`). A wrong date that the model repeats needs approval, on a card that names the right day. Replaces "the same date again is accepted". | A wrong date was saved without the user noticing. |
+| 2026-12-25 | Solved: a tool call that Ollama cannot read ("XML syntax error") is asked for again up to two times, with temperature 0.5 (`RetryBrokenCall` in `llm.py`). | At temperature 0 the model repeats the same broken call, so a plain retry does not help. |
+| 2026-12-25 | Second round, 30 new commands (`evals/dates2.jsonl`): 24 before, 29 after, nothing lost. | `docs/report.md`, section 7.6. |
+| 2026-12-25 | The evaluation replays saved replies to unchanged requests (`evals/replay.py`), and does not run commands in parallel. | Ollama 0.31.1 does not support parallel requests for qwen3.5. Three parts side by side took as long as one after another, and memory ran low. |
 
 ## Open
 
-- Wrong dates that are left: the model repeats its date after the check, and phrases such as "in 3 days" are not checked.
-- Ollama sometimes cannot read a tool call of `qwen3.5:9b` ("XML syntax error"), and the reply is an error.
+- The assistant sometimes creates a new task instead of changing the one that exists ("The compiler assignment is due in 3 days"), and does not ask when two tasks fit. Now the largest group of failures.
 - Classmate trial: kit in `docs/trial`, not held yet. Section 7.7 of the report waits for it.
 - College timeline, presentation and report requirements: to be provided later.
 - Demo location (local or hosted).

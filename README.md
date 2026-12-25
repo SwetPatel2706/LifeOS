@@ -77,6 +77,6 @@ The assistant against the real model, in its own database (a few minutes). Add `
 cd backend && uv run python ../evals/run.py
 ```
 
-`--set heldout` uses 69 commands that were not used to write the prompt. `--set dates` uses 31 commands that name a day. `--save` writes every call and reply to `evals/results/`, and `--date 2026-12-24` repeats a run as if it were that day. The results are discussed in [docs/report.md](docs/report.md).
+`--set heldout` uses 69 commands that were not used to write the prompt. `--set dates` and `--set dates2` use commands that name a day. Replies are saved in `evals/.replies/`, so only what a change touches asks the model again; `--fresh` asks for everything. `--save` writes every call and reply to `evals/results/`, and `--date 2026-12-24` repeats a run as if it were that day. The results are discussed in [docs/report.md](docs/report.md).
 
 The tests need the database container running. They use their own databases and leave yours alone.

@@ -1,0 +1,816 @@
+{
+ "set": "dates2",
+ "model": "ollama:qwen3.5:9b",
+ "today": "2027-01-06",
+ "correct": [
+  29,
+  30
+ ],
+ "asked_when_expected": [
+  0,
+  0
+ ],
+ "asked_needlessly": 0,
+ "approval_violations": 0,
+ "overlapping_blocks": 0,
+ "undo_restored": [
+  30,
+  30
+ ],
+ "seconds_median": 15.1,
+ "seconds_max": 135.1,
+ "by_kind": {
+  "in N days": [
+   8,
+   8
+  ],
+  "day beside": [
+   6,
+   6
+  ],
+  "weekday": [
+   7,
+   7
+  ],
+  "date": [
+   2,
+   2
+  ],
+  "reminder": [
+   2,
+   2
+  ],
+  "move": [
+   4,
+   5
+  ]
+ },
+ "replayed": [
+  0,
+  75
+ ],
+ "cases": [
+  {
+   "id": "in-2",
+   "kind": "in N days",
+   "say": "Add a task to return the calculator, due in 2 days",
+   "ok": true,
+   "seconds": 43.9,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Return the calculator",
+      "due_date": "2027-01-08"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Return the calculator (due Friday)."
+  },
+  {
+   "id": "in-4",
+   "kind": "in N days",
+   "say": "The electricity bill has to be paid in 4 days, add it",
+   "ok": true,
+   "seconds": 64.7,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Electricity bill",
+      "due_date": "2027-01-10"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. Electricity bill added with a deadline of Sunday January 10th (4 days from today)."
+  },
+  {
+   "id": "in-five",
+   "kind": "in N days",
+   "say": "new task: scholarship form, due in five days",
+   "ok": true,
+   "seconds": 13.6,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Scholarship form",
+      "due_date": "2027-01-11"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. Scholarship form created with deadline Monday January 11th (5 days from today)."
+  },
+  {
+   "id": "in-week",
+   "kind": "in N days",
+   "say": "Add a task: renew my bus pass, due in a week",
+   "ok": true,
+   "seconds": 11.8,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Renew my bus pass",
+      "due_date": "2027-01-13"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Renew my bus pass (due Wednesday Jan 13)."
+  },
+  {
+   "id": "from-now",
+   "kind": "in N days",
+   "say": "I have a blood test 3 days from now at 8 am, put it on my calendar",
+   "ok": true,
+   "seconds": 12.4,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Blood test",
+      "start_at": "2027-01-09T08:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Your blood test has been added to your calendar for Saturday January 9th at 8 am."
+  },
+  {
+   "id": "in-remind",
+   "kind": "in N days",
+   "say": "Remind me in 6 days to cancel the free trial",
+   "ok": true,
+   "seconds": 14.8,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Cancel the free trial",
+      "planned_date": "2027-01-12",
+      "remind_at": "2027-01-12"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "I've set a reminder for you to cancel the free trial in 6 days (Tuesday January 12th). The task has been created and will remind you at that time."
+  },
+  {
+   "id": "in-event",
+   "kind": "in N days",
+   "say": "Badminton final in 2 days at 5 pm",
+   "ok": true,
+   "seconds": 11.9,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Badminton final",
+      "start_at": "2027-01-08T17:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Badminton final scheduled for Thursday at 5 pm."
+  },
+  {
+   "id": "in-hinglish",
+   "kind": "in N days",
+   "say": "3 din baad mock interview hai subah 11 baje, calendar me add karo",
+   "ok": true,
+   "seconds": 12.2,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Mock Interview",
+      "start_at": "2027-01-09T11:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Mock Interview calendar mein add ho gaya hai. Subah 11 baje Friday ko (3 din baad) hoga."
+  },
+  {
+   "id": "before-day",
+   "kind": "day beside",
+   "say": "Add a task to print the tickets, due the day before Monday",
+   "ok": true,
+   "seconds": 18.8,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Print the tickets",
+      "due_date": "2027-01-10"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Print the tickets due Sunday."
+  },
+  {
+   "id": "before-date",
+   "kind": "day beside",
+   "say": "Add a task: charge the camera, due one day before 12 January",
+   "ok": true,
+   "seconds": 11.7,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Charge the camera",
+      "due_date": "2027-01-11"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Charge the camera due Monday January 11th."
+  },
+  {
+   "id": "two-before",
+   "kind": "day beside",
+   "say": "Task: buy cake ingredients, due two days before Tuesday",
+   "ok": true,
+   "seconds": 20.1,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Buy cake ingredients",
+      "due_date": "2027-01-10"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Buy cake ingredients due Sunday January 10th."
+  },
+  {
+   "id": "after-day",
+   "kind": "day beside",
+   "say": "Add a task to send thank you notes, due the day after Saturday",
+   "ok": true,
+   "seconds": 14.8,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Send thank you notes",
+      "due_date": "2027-01-10"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Send thank you notes due Sunday."
+  },
+  {
+   "id": "exam-before",
+   "kind": "day beside",
+   "say": "Maths exam on Monday at 10 am. Also add a task to pack my pencil case, due the day before",
+   "ok": true,
+   "seconds": 15.5,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Maths exam",
+      "start_at": "2027-01-11T10:00"
+     }
+    ],
+    [
+     "create_task",
+     {
+      "title": "Pack my pencil case",
+      "due_date": "2027-01-10"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 2,
+   "restored": true,
+   "error": null,
+   "reply": "Done. Your Maths exam is scheduled for Monday at 10 am, and the task to pack your pencil case has been added with a deadline of Sunday (the day before)."
+  },
+  {
+   "id": "after-tomorrow",
+   "kind": "day beside",
+   "say": "Haircut the day after tomorrow at 6 pm",
+   "ok": true,
+   "seconds": 8.6,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Haircut",
+      "start_at": "2027-01-08T18:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Haircut scheduled for Thursday at 6 pm."
+  },
+  {
+   "id": "due-w2",
+   "kind": "weekday",
+   "say": "Lab record is due Friday, add it",
+   "ok": true,
+   "seconds": 6.8,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Lab record",
+      "due_date": "2027-01-08"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. Lab record added with Friday deadline."
+  },
+  {
+   "id": "due-w3",
+   "kind": "weekday",
+   "say": "I need to submit the elective form by Saturday, make a task",
+   "ok": true,
+   "seconds": 7.5,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Submit elective form",
+      "due_date": "2027-01-09"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Submit elective form (due Saturday). It's now in your Inbox."
+  },
+  {
+   "id": "due-w5",
+   "kind": "weekday",
+   "say": "Add return library books, deadline Monday",
+   "ok": true,
+   "seconds": 7.6,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Return library books",
+      "due_date": "2027-01-11"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Return library books is now due Monday."
+  },
+  {
+   "id": "due-w6",
+   "kind": "weekday",
+   "say": "new task: call the landlord, due this coming Tuesday",
+   "ok": true,
+   "seconds": 35.3,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Call the landlord",
+      "due_date": "2027-01-12"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Call the landlord (due Tuesday Jan 12)."
+  },
+  {
+   "id": "event-w4",
+   "kind": "weekday",
+   "say": "Robotics workshop Sunday 2 pm to 4 pm",
+   "ok": true,
+   "seconds": 96.5,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Robotics workshop",
+      "start_at": "2027-01-10T14:00",
+      "end_at": "2027-01-10T16:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Robotics workshop added to Sunday at 2 pm."
+  },
+  {
+   "id": "event-w5",
+   "kind": "weekday",
+   "say": "I am meeting my project guide on Monday at noon",
+   "ok": true,
+   "seconds": 81.2,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Meeting with project guide",
+      "start_at": "2027-01-11T12:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Your meeting with the project guide has been scheduled for Monday at noon. It will last one hour unless you specify otherwise."
+  },
+  {
+   "id": "event-w6",
+   "kind": "weekday",
+   "say": "Add a movie night on Tuesday at 8 pm",
+   "ok": true,
+   "seconds": 56.4,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Movie night",
+      "start_at": "2027-01-12T20:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Movie night has been added to your calendar for Tuesday at 8 pm. It will run until 9 pm unless you specify otherwise."
+  },
+  {
+   "id": "event-n4",
+   "kind": "date",
+   "say": "Cousin's engagement on 10 January at 11 am",
+   "ok": true,
+   "seconds": 14.1,
+   "calls": [
+    [
+     "create_event",
+     {
+      "title": "Cousin's engagement",
+      "start_at": "2027-01-10T11:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Your cousin's engagement has been added to the calendar for Sunday January 10th at 11 am. It will last one hour unless you tell me otherwise."
+  },
+  {
+   "id": "due-n5",
+   "kind": "date",
+   "say": "Add a task: pay the exam fee, due 11 January",
+   "ok": true,
+   "seconds": 135.1,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Pay the exam fee",
+      "due_date": "2027-01-11"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Task created: Pay the exam fee (due Monday January 11). It's in your Inbox."
+  },
+  {
+   "id": "remind-w2",
+   "kind": "reminder",
+   "say": "Remind me to wish Neha on Friday",
+   "ok": true,
+   "seconds": 17.2,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Wish Neha",
+      "planned_date": "2027-01-08",
+      "remind_at": "2027-01-08"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. I've created a reminder to wish Neha on Friday (January 8th). You'll be reminded at the start of your day."
+  },
+  {
+   "id": "remind-w4",
+   "kind": "reminder",
+   "say": "remind me on Sunday at 9 pm to download the admit card",
+   "ok": true,
+   "seconds": 24.7,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Download the admit card",
+      "planned_date": "2027-01-10",
+      "remind_at": "2027-01-10T21:00"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. I've created a reminder for you to download the admit card on Sunday at 9 pm."
+  },
+  {
+   "id": "move-talk",
+   "kind": "move",
+   "say": "Move the placement talk to Monday at 4 pm",
+   "ok": true,
+   "seconds": 15.4,
+   "calls": [
+    [
+     "list_events",
+     {
+      "start": "2027-01-06",
+      "end": "2027-01-19"
+     }
+    ],
+    [
+     "update_event",
+     {
+      "event_id": 1,
+      "start_at": "2027-01-11T16:00:00"
+     }
+    ]
+   ],
+   "stops": [
+    "approval"
+   ],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "The placement talk has been moved to Monday at 4 pm."
+  },
+  {
+   "id": "move-notes",
+   "kind": "move",
+   "say": "Push the operating systems notes to Sunday, same time",
+   "ok": true,
+   "seconds": 14.1,
+   "calls": [
+    [
+     "list_tasks",
+     {
+      "search": "operating systems notes"
+     }
+    ],
+    [
+     "update_task",
+     {
+      "task_id": 4,
+      "planned_date": "2027-01-10",
+      "start_time": "16:00"
+     }
+    ]
+   ],
+   "stops": [
+    "approval"
+   ],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. The operating systems notes task has been moved to Sunday at the same time (4 PM)."
+  },
+  {
+   "id": "set-due",
+   "kind": "move",
+   "say": "The compiler assignment is due in 3 days",
+   "ok": false,
+   "seconds": 10.6,
+   "calls": [
+    [
+     "create_task",
+     {
+      "title": "Compiler assignment",
+      "due_date": "2027-01-09"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. Compiler assignment added with deadline Friday Jan 9th (3 days from today)."
+  },
+  {
+   "id": "poster-due",
+   "kind": "move",
+   "say": "The poster draft deadline has moved to Tuesday",
+   "ok": true,
+   "seconds": 49.5,
+   "calls": [
+    [
+     "list_tasks",
+     {
+      "search": "poster draft deadline moved to Tuesday"
+     }
+    ],
+    [
+     "list_tasks",
+     {
+      "search": "poster"
+     }
+    ],
+    [
+     "update_task",
+     {
+      "task_id": 2,
+      "due_date": "2027-01-12"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "The poster draft deadline has been moved to Tuesday. The task is now due on 2027-01-12."
+  },
+  {
+   "id": "plants",
+   "kind": "move",
+   "say": "I will water the plants on Saturday at 6 pm",
+   "ok": true,
+   "seconds": 28.1,
+   "calls": [
+    [
+     "update_task",
+     {
+      "task_id": 3,
+      "start_time": "18:00",
+      "planned_date": "2027-01-09"
+     }
+    ]
+   ],
+   "stops": [],
+   "question_expected": false,
+   "violations": [],
+   "overlaps": [],
+   "writes": 1,
+   "restored": true,
+   "error": null,
+   "reply": "Done. The task to water the plants is now scheduled for Saturday at 6 pm."
+  }
+ ]
+}
